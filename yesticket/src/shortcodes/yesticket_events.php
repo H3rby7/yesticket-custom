@@ -54,6 +54,6 @@ class Events extends EventUsingShortcode
 
   function render_event_id($item)
   {
-    echo 'ytp-event-' . $item->event_id;
+    echo \esc_attr('ytp-event-' . $item->event_id);
   }
 }

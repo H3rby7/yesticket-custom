@@ -332,9 +332,53 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
    */
   function assertWelcomeSlide($firstSlide, $welcome1, $welcome2, $welcome3)
   {
-    $this->assertHtmlContainsText($welcome1, $firstSlide, "First slide should contain '$welcome1'");
-    $this->assertHtmlContainsText($welcome2, $firstSlide, "First slide should contain '$welcome2'");
-    $this->assertHtmlContainsText($welcome3, $firstSlide, "First slide should contain '$welcome3'");
+    foreach ([$welcome1, $welcome2, $welcome3] as $welcome) {
+      // Texts are escaped by the template and '&' is escaped once more by prepHtmlForLibXML()
+      $expected = \str_replace('&', '&amp;', \esc_html($welcome));
+      $this->assertHtmlContainsText($expected, $firstSlide, "First slide should contain '$welcome'");
+    }
+  }
+
+  /**
+   * Texts of the event and of the shortcode must not be able to add markup
+   */
+  function test_shortcode_escapes_output()
+  {
+    $event = $this->createMockEvent();
+    $event->event_name = "<b>name</b>";
+    $event->location_name = "<b>location</b>";
+    $event->event_description = "<b>description</b>";
+    $this->initMock()->method('getEvents')->will($this->returnValue([$event]));
+    $this->expectTranslate("F j, Y \a\\t g:i A");
+    $this->expectTranslate("improv theatre show");
+    $this->expectTranslate("welcome to our");
+    $this->expectTranslate("where everything is made up");
+    $result = Slides::shortCode(array(
+      'welcome-1' => '<b>welcome</b>',
+      'color-1' => 'red;}</style><b>color</b>',
+      'ms-per-slide' => '5000}); alert(1',
+    ));
+    $this->assertStringNotContainsString('<b>', $result);
+    $this->assertStringContainsString('&lt;b&gt;name&lt;/b&gt;', $result);
+    $this->assertSame(1, \substr_count($result, '</style>'));
+    $this->assertStringContainsString('autoslide: 5000', $result);
+    $this->assertStringNotContainsString('alert(1', $result);
+  }
+
+  /**
+   * The teaser must not be cut in the middle of a multibyte character
+   */
+  function test_teaser_length_counts_characters()
+  {
+    $event = $this->createMockEvent();
+    $event->event_description = "\u{00E4}\u{00F6}\u{00FC}\u{00E4}\u{00F6}\u{00FC}";
+    $this->initMock()->method('getEvents')->will($this->returnValue([$event]));
+    $this->expectTranslate("F j, Y \a\\t g:i A");
+    $this->expectTranslate("improv theatre show");
+    $this->expectTranslate("welcome to our");
+    $this->expectTranslate("where everything is made up");
+    $result = Slides::shortCode(array('teaser-length' => '3'));
+    $this->assertStringContainsString("<p>\u{00E4}\u{00F6}\u{00FC}[...]</p>", $result);
   }
 
   /**

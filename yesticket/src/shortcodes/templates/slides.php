@@ -1,8 +1,8 @@
 <style>
   #ytp-slides {
-    --ytp--color--primary: <?php echo $att['color-1']; ?>;
-    --ytp--color--contrast: <?php echo $att['color-2']; ?>;
-    font-size: <?php echo $att['text-scale']; ?>;
+    --ytp--color--primary: <?php echo \ytp_css_value($att['color-1']); ?>;
+    --ytp--color--contrast: <?php echo \ytp_css_value($att['color-2']); ?>;
+    font-size: <?php echo \ytp_css_value($att['text-scale']); ?>;
   }
 </style>
 <div id='ytp-slides'>
@@ -19,7 +19,7 @@
   <script>
     window.addEventListener('load', function() {
       window.ws = new WebSlides({
-        autoslide: <?php echo $att["ms-per-slide"]; ?>
+        autoslide: <?php echo (int) $att["ms-per-slide"]; ?>
       });
     }, false);
   </script>

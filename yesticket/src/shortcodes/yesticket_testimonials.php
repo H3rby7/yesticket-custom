@@ -104,7 +104,7 @@ class Testimonials extends Templater
         $content .= $this->render_testimonials($result, $att);
       }
     } catch (Exception $e) {
-      $content .= $e->getMessage();
+      $content .= \esc_html($e->getMessage());
     }
     $content .= "</div>\n";
     return $content;
@@ -160,7 +160,7 @@ class Testimonials extends Templater
    */
   function render_source($item, $includeEventName)
   {
-    $source = $item->source;
+    $source = \esc_html($item->source);
     $date = $item->date;
     $event = $item->event_name;
     if (!$includeEventName || $event === null || \trim($event) === '') {

@@ -1,3 +1,8 @@
+# 2.0.2
+
+* Security: Escape all texts and addresses of events and testimonials before showing them. Please update.
+* Fix teaser texts of the slides being cut in the middle of an umlaut.
+
 # 2.0.1
 
 * Fix cache saving items indefinitely when the time was not explicitely set.

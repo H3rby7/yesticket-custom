@@ -80,18 +80,18 @@ class Slides extends EventUsingShortcode
    */
   public function print_eventDescription($item, $att)
   {
-    $descr = $item->event_description;
-    if (\strlen($descr) < $att["teaser-length"]) {
-      print $descr;
+    $descr = (string) $item->event_description;
+    if (\mb_strlen($descr) < $att["teaser-length"]) {
+      print \esc_html($descr);
       return;
     }
-    $shorter = \substr($descr, 0, $att["teaser-length"]);
+    $shorter = \mb_substr($descr, 0, (int) $att["teaser-length"]);
     $indexOfLastPunctuationMark = \strpos_findLast_viaRegex($shorter, "/[!.?]/i");
     if (!$indexOfLastPunctuationMark) {
-      print $shorter . "[...]";
+      print \esc_html($shorter) . "[...]";
       return;
     } else {
-      print \substr($shorter, 0, $indexOfLastPunctuationMark + 1);
+      print \esc_html(\substr($shorter, 0, $indexOfLastPunctuationMark + 1));
       return;
     }
   }

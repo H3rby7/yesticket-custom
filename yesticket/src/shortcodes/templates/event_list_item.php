@@ -10,7 +10,7 @@
     <li class='ytp-event-list-city'><?php echo \htmlentities($item->location_city); ?></li>
     <?php if ($att["ticketlink"] == "yes") { ?>
       <li class="ytp-event-list-tickets">
-        <a href="<?php echo $item->yesticket_booking_url; ?>" target="_blank">
+        <a href="<?php echo \esc_url($item->yesticket_booking_url); ?>" target="_blank">
           <?php _e("Tickets", "yesticket"); ?>
         </a>
       </li>
