@@ -102,7 +102,7 @@ class ImageApiTest extends WP_UnitTestCase
   private function mockHttpResponse($headers = [], $status_code = 200, $msg = 'OK', $body = '', $success = 1)
   {
     return array(
-      'headers'     => new Requests_Utility_CaseInsensitiveDictionary($headers),
+      'headers'     => new WpOrg\Requests\Utility\CaseInsensitiveDictionary($headers),
       'cookies'     => array(),
       'filename'    => null,
       'response'    => array('code' => $status_code, 'message' => $msg),
