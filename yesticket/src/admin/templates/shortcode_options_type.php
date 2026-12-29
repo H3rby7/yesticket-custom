@@ -22,9 +22,9 @@ if ($type === 'events') {
   <?php
   /* translators: Explanation of using the shortcode option 'type="workshop"'*/
   _e("only workshops", "yesticket"); ?><br>
-  <span class="ytp-code">type="festivals"</span>
+  <span class="ytp-code">type="festival"</span>
   <?php
-  /* translators: Explanation of using the shortcode option 'type="festivals"'*/
+  /* translators: Explanation of using the shortcode option 'type="festival"'*/
   _e("only festivals", "yesticket"); ?><br>
   <span class="ytp-code">type="all"</span>
   <?php

@@ -36,10 +36,10 @@ class Slides extends EventUsingShortcode
   {
     $pathToSlidesCss = \plugins_url('webslides/webslides.css', __FILE__);
     $pathToSlidesJs = \plugins_url('webslides/webslides.min.js', __FILE__);
-    if (!\wp_register_style('yesticket_slides', $pathToSlidesCss, false, 'all')) {
+    if (!\wp_register_style('yesticket_slides', $pathToSlidesCss, array(), YTP_VERSION)) {
       \ytp_info(__FILE__, __LINE__, "Could not register_style: 'yesticket_slides' from '$pathToSlidesCss'.");
     }
-    if (!\wp_register_script('yesticket_slides', $pathToSlidesJs, false, 'all')) {
+    if (!\wp_register_script('yesticket_slides', $pathToSlidesJs, array(), YTP_VERSION)) {
       \ytp_info(__FILE__, __LINE__, "Could not register_script: 'yesticket_slides' from '$pathToSlidesJs'.");
     }
   }
@@ -52,6 +52,7 @@ class Slides extends EventUsingShortcode
       'type' => 'all',
       'count' => 100,
       'grep' => NULL,
+      'weekday' => 'no',
       'teaser-length' => Slides::DEFAULT_TEASER_LENGTH,
       'ms-per-slide' => Slides::DEFAULT_MS_PER_SLIDE,
       'text-scale' => '100%',

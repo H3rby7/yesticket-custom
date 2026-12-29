@@ -7,7 +7,16 @@
   <?php
   /* translators: The sentence actually starts with a non-translatable codeblock 'details="yes"'*/
   _e("will show a link to expand the details.", "yesticket"); ?></p>
+<h4><?php _e("Picture", "yesticket"); ?></h4>
+<p><?php _e("Using <b>picture</b> you can show the picture of your event.", "yesticket"); ?></p>
+<p class="ml-3"><span class="ytp-code">picture="yes"</span>
+  <?php
+  /* translators: The sentence actually starts with a non-translatable codeblock 'picture="yes"'*/
+  _e("will show the picture next to the event, on small screens above it.", "yesticket"); ?></p>
+<p class="ml-3">
+  <?php _e("If an event has no picture, the picture of the organizer or a placeholder is shown.", "yesticket"); ?></p>
 <?php
+$this->render_template('shortcode_options_weekday');
 $this->render_template('shortcode_options_type', array("type" => "events"));
 $this->render_template('shortcode_options_count');
 $this->render_template('shortcode_options_grep');

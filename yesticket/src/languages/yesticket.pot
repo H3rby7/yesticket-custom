@@ -6,7 +6,7 @@ msgstr ""
 "Language: \n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30 14:11+0000\n"
+"POT-Creation-Date: 2026-12-30 22:13+0000\n"
 "X-Generator: Loco https://localise.biz/"
 
 #. Used when producing the testimonial source - %1$s is replaced with the author; %2$s is replaced with the date; %3$s is replaced with the event_name
@@ -224,7 +224,7 @@ msgstr ""
 msgid "Online Ticketing"
 msgstr ""
 
-#. Explanation of using the shortcode option 'type="festivals"'
+#. Explanation of using the shortcode option 'type="festival"'
 #: src/admin/templates/shortcode_options_type.php:28
 msgid "only festivals"
 msgstr ""
@@ -557,4 +557,79 @@ msgstr ""
 #. Please keep the quotation marks!
 #: src/admin/settings_required.php:40
 msgid "Your 'organizer-ID'"
+msgstr ""
+
+#: src/admin/templates/shortcode_options_weekday.php
+msgid "Weekday"
+msgstr ""
+
+#: src/admin/templates/shortcode_options_weekday.php
+msgid "Using <b>weekday</b> you can add the day of the week to the date."
+msgstr ""
+
+#. The sentence actually starts with a non-translatable codeblock 'weekday="yes"' - %s is replaced with an example like 'Fri, March 12, 2027'
+#: src/admin/templates/shortcode_options_weekday.php
+#, php-format
+msgid "will show the day of the week, for example \"%s\"."
+msgstr ""
+
+#: src/admin/templates/examples_events.php
+msgid "Picture"
+msgstr ""
+
+#: src/admin/templates/examples_events.php
+msgid "Using <b>picture</b> you can show the picture of your event."
+msgstr ""
+
+#. The sentence actually starts with a non-translatable codeblock 'picture="yes"'
+#: src/admin/templates/examples_events.php
+msgid "will show the picture next to the event, on small screens above it."
+msgstr ""
+
+#: src/admin/templates/examples_events.php
+msgid ""
+"If an event has no picture, the picture of the organizer or a placeholder is "
+"shown."
+msgstr ""
+
+#: src/admin/templates/examples_testimonials.php
+msgid ""
+"Using <b>grep</b> you can filter your testimonials by the title of their "
+"event."
+msgstr ""
+
+#. The sentence actually starts with a non-translatable codeblock 'grep="Hamlet"'
+#: src/admin/templates/examples_testimonials.php
+msgid ""
+"will only display testimonials for events, who have \"Hamlet\" in their "
+"title."
+msgstr ""
+
+#: src/admin/templates/examples_testimonials.php
+msgid "Period"
+msgstr ""
+
+#: src/admin/templates/examples_testimonials.php
+msgid "Using <b>days</b> you can limit your testimonials to recent ones."
+msgstr ""
+
+#. The sentence actually starts with a non-translatable codeblock 'days="90"'
+#: src/admin/templates/examples_testimonials.php
+msgid "will only display testimonials of the last 90 days."
+msgstr ""
+
+#: src/admin/templates/examples_testimonials.php
+msgid ""
+"You can combine these options, for example to show only recent testimonials "
+"for your current show:"
+msgstr ""
+
+#. Error message, if the shortcode uses an invalid number of days
+#: src/helpers/api.php
+msgid ""
+"Please provide valid 'days'. The value must be a whole number bigger than 0."
+msgstr ""
+
+#: src/helpers/updater.php
+msgid "Could not prepare the folder for the update."
 msgstr ""

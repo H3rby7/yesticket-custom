@@ -76,7 +76,7 @@ class ApiTest extends WP_UnitTestCase
 
   private function run_testimonials($expected, $att = array(), $opt_organizer = NULL, $opt_key = NULL, $locale = 'en_EN')
   {
-    $mock_result = array(\json_decode("{'event_name': 'something'}"));
+    $mock_result = array(\json_decode('{"event_name": "something"}'));
     $this->prepare($expected, $mock_result, $opt_organizer, $opt_key, $locale);
     $result = Api::getInstance()->getTestimonials($att);
     $this->assertEqualSets($mock_result, $result);
@@ -107,6 +107,23 @@ class ApiTest extends WP_UnitTestCase
     $this->run_events("$base_uri?count=50&lang=en&organizer=1&key=key1", array('count' => '50'), '1', 'key1', 'en_EN');
     // type = all
     $this->run_events("$base_uri?type=all&lang=en&organizer=1&key=key1", array('type' => 'all'), '1', 'key1', 'en_EN');
+  }
+
+  /**
+   * The API answers with an object, if it has no items.
+   * @covers YesTicket\Api
+   */
+  function test_answer_without_list_means_no_items()
+  {
+    $base_uri = 'https://www.yesticket.org/api/v2';
+    $answer = array('success' => false, 'message' => 'no items found');
+    $this->prepare("$base_uri/events.php?lang=en&organizer=1&key=key1", $answer, '1', 'key1');
+    $this->assertSame(array(), Api::getInstance()->getEvents(array()));
+    $this->prepare("$base_uri/testimonials.php?lang=en&organizer=1&key=key1", $answer, '1', 'key1');
+    $this->assertSame(array(), Api::getInstance()->getTestimonials(array()));
+    // Entries which are no objects can't be shown
+    $this->prepare("$base_uri/events.php?lang=en&organizer=1&key=key1", array(null, 'text'), '1', 'key1');
+    $this->assertSame(array(), Api::getInstance()->getEvents(array()));
   }
 
   /**
@@ -338,5 +355,54 @@ class ApiTest extends WP_UnitTestCase
       InvalidArgumentException::class,
       'smaller or equal to 2'
     );
+  }
+
+  /**
+   * @param array $att of the shortcode
+   * @param string $query expected query of the API call
+   * @return string texts of the returned testimonials
+   */
+  private function filterTestimonials($att, $query)
+  {
+    $recent = \wp_date('Y-m-d H:i:s', \time() - 5 * DAY_IN_SECONDS);
+    $mock_result = array(
+      array('text' => 'old', 'event_name' => 'Hamlet', 'date' => '2020-01-05 20:00:00'),
+      array('text' => 'new', 'event_name' => 'Hamlet (Premiere)', 'date' => $recent),
+      array('text' => 'other', 'event_name' => 'Macbeth', 'date' => $recent),
+      array('text' => 'voucher', 'event_name' => null, 'date' => $recent),
+    );
+    $this->prepare("https://www.yesticket.org/api/v2/testimonials.php?$query&lang=en&organizer=1&key=key1", $mock_result, '1', 'key1');
+    return \implode(',', \array_column(Api::getInstance()->getTestimonials($att), 'text'));
+  }
+
+  /**
+   * The API returns a random selection, so we need all testimonials to filter them.
+   * @covers YesTicket\Api
+   */
+  function test_getTestimonials_filtered()
+  {
+    $this->assertSame('old,new', $this->filterTestimonials(array('count' => 100, 'grep' => 'hamlet'), 'count=5000'));
+    $this->assertSame('new,other,voucher', $this->filterTestimonials(array('count' => 100, 'days' => '30'), 'count=5000'));
+    $this->assertSame('new', $this->filterTestimonials(array('count' => 100, 'grep' => 'hamlet', 'days' => 5, 'type' => 'performance'), 'count=5000&type=performance'));
+    $this->assertSame('new', $this->filterTestimonials(array('count' => 1, 'days' => '30'), 'count=5000'));
+    $this->assertSame('', $this->filterTestimonials(array('count' => 100, 'days' => '4'), 'count=5000'));
+    // No filter
+    $this->assertSame('old,new', $this->filterTestimonials(array('count' => 2, 'grep' => '', 'days' => ''), 'count=2'));
+  }
+
+  /**
+   * @covers YesTicket\Api
+   */
+  function test_getTestimonialsInvalidDays_expectThrows()
+  {
+    \update_option(PluginOptions::SETTINGS_REQUIRED_KEY, array('organizer_id' => '1', 'api_key' => 'key1'));
+    foreach (array('0', '-5', 'last week', '1.5') as $days) {
+      try {
+        Api::getInstance()->getTestimonials(array('days' => $days));
+        $this->fail("'$days' should not be accepted");
+      } catch (InvalidArgumentException $e) {
+        $this->assertStringContainsString("Please provide valid 'days'", $e->getMessage());
+      }
+    }
   }
 }

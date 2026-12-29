@@ -116,4 +116,17 @@ class SettingsRequiredTest extends YTP_TranslateTestCase
     // Submit BTN
     $this->assertNotEmpty($formXML->xpath("//input[@type='submit']"), "Form must have a submit input.");
   }
+
+  function test_fields_escape_saved_values()
+  {
+    $settingsRequired = new SettingsRequired('yesticket-settings');
+    // Values saved by older versions were not sanitized
+    \remove_all_filters('sanitize_option_' . PluginOptions::SETTINGS_REQUIRED_KEY);
+    \update_option(PluginOptions::SETTINGS_REQUIRED_KEY, array('organizer_id' => '1', 'api_key' => "a'><b>"));
+    \ob_start();
+    $settingsRequired->render_api_key();
+    $result = \ob_get_clean();
+    $this->assertStringNotContainsString("<b>", $result);
+    $this->assertStringContainsString("a&#039;&gt;&lt;b&gt;", $result);
+  }
 }

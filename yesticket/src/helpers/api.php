@@ -5,9 +5,9 @@ namespace YesTicket;
 use \YesTicket\RestCache;
 use \InvalidArgumentException;
 
-include_once("rest_cache.php");
-include_once("functions.php");
-include_once("plugin_options.php");
+include_once(__DIR__ . "/rest_cache.php");
+include_once(__DIR__ . "/functions.php");
+include_once(__DIR__ . "/plugin_options.php");
 include_once(__DIR__ . "/../model/event.php");
 
 /**
@@ -47,6 +47,11 @@ class Api
   {
     $this->cache = RestCache::getInstance();
   }
+
+  /**
+   * The API does not return more items per call.
+   */
+  const MAX_ITEMS = 5000;
 
   /**
    * $apiEndpoints versioned
@@ -178,6 +183,26 @@ class Api
   }
 
   /**
+   * Validate 'days' is a whole number bigger than 0.
+   * 
+   * @param mixed $att of shortcode
+   * 
+   * @throws InvalidArgumentException if 'days' is invalid
+   */
+  private function throw_on_invalid_days($att)
+  {
+    if (!isset($att["days"]) || $att["days"] === '') {
+      return;
+    }
+    if (!\ctype_digit((string) $att["days"]) || (int) $att["days"] < 1) {
+      throw new InvalidArgumentException(
+        /* translators: Error message, if the shortcode uses an invalid number of days */
+        __("Please provide valid 'days'. The value must be a whole number bigger than 0.", "yesticket")
+      );
+    }
+  }
+
+  /**
    * Validate API call and get events from API
    * 
    * @param mixed $att of shortcode
@@ -221,9 +246,21 @@ class Api
   private function _getEvents($att)
   {
     $apiCall = $this->buildUrl($att, "events");
-    $json = $this->cache->getFromCacheOrFresh($apiCall);
-    $event_list = \array_map('\Yesticket\Model\Event::fromStdClass', \json_decode($json, false));
-    return $event_list;
+    $items = $this->decodeItems($this->cache->getFromCacheOrFresh($apiCall));
+    return \array_map('\YesTicket\Model\Event::fromStdClass', $items);
+  }
+
+  /**
+   * Get the items of an API answer.
+   * The API answers with an object instead of a list, if there are none.
+   * 
+   * @param string $json
+   * @return array of objects
+   */
+  private function decodeItems($json)
+  {
+    $items = \json_decode($json);
+    return \is_array($items) ? \array_values(\array_filter($items, 'is_object')) : array();
   }
 
   /**
@@ -236,9 +273,20 @@ class Api
   public function getTestimonials($att)
   {
     $this->validateArguments($att);
-    $apiCall = $this->buildUrl($att, "testimonials");
-    $result = $this->cache->getFromCacheOrFresh($apiCall);
-    $result = \json_decode($result);
+    $this->throw_on_invalid_days($att);
+    $query = $att;
+    if (!empty($att["grep"]) || !empty($att["days"])) {
+      // We filter on our side. The API returns a random selection, so we need all of them.
+      $query["count"] = self::MAX_ITEMS;
+    }
+    $apiCall = $this->buildUrl($query, "testimonials");
+    $result = $this->decodeItems($this->cache->getFromCacheOrFresh($apiCall));
+    if (!empty($att["grep"])) {
+      $result = $this->applyGrep($result, $att["grep"]);
+    }
+    if (!empty($att["days"])) {
+      $result = $this->applyDays($result, (int) $att["days"]);
+    }
     if (empty($att["count"]) || !\is_numeric($att["count"]) || !\is_countable($result)) {
       // no count set or $result uncountable, just return list
       \ytp_debug(__FILE__, __LINE__, "Returning all testimonials");
@@ -250,16 +298,31 @@ class Api
   }
 
   /**
-   * Filter events by their event_name containing the string defined in $att["grep"]
+   * Filter testimonials by their date
    * 
-   * @param mixed $eventList the list of events
+   * @param array $testimonials
+   * @param int $days maximum age
+   * @return array the filtered list
+   */
+  private function applyDays($testimonials, $days)
+  {
+    $oldest_date = \wp_date('Y-m-d', \time() - \min($days, 36500) * DAY_IN_SECONDS);
+    return \array_filter($testimonials, function ($item) use ($oldest_date) {
+      return \strcmp((string) $item->date, $oldest_date) >= 0;
+    });
+  }
+
+  /**
+   * Filter events or testimonials by their event_name containing the string defined in $att["grep"]
+   * 
+   * @param mixed $eventList the list of events or testimonials
    * @param array $grep string to find
    * @return mixed the filtered list
    */
   private function applyGrep($eventList, $grep = '')
   {
     return \array_filter($eventList, function ($item) use ($grep) {
-      return \mb_stripos($item->event_name, $grep) !== FALSE;
+      return \mb_stripos((string) $item->event_name, $grep) !== FALSE;
     });
   }
 

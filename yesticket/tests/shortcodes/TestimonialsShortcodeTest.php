@@ -103,6 +103,7 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
       ->method('getTestimonials')
       // Expect call using the defaults
       ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'design' => 'basic', 'details' => 'no',)))
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'grep' => NULL, 'days' => NULL, 'design' => 'basic', 'details' => 'no',)))
       ->willReturn($mock_result);
     // Translations
     $this->expectTranslate("F j, Y");
@@ -135,6 +136,7 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
       ->method('getTestimonials')
       // Expect call using different design and details
       ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'design' => 'jump', 'details' => 'yes',)))
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'grep' => NULL, 'days' => NULL, 'design' => 'jump', 'details' => 'yes',)))
       ->willReturn($mock_result);
     // Translations
     $this->expectTranslate("F j, Y");
@@ -164,6 +166,8 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
       'key' => 'an-api-key-for-16',
       'type' => 'performance',
       'count' => 69,
+      'grep' => 'f',
+      'days' => 30,
       'design' => 'jump', 
       'details' => 'yes',
     );

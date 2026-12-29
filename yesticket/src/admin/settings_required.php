@@ -4,7 +4,7 @@ namespace YesTicket\Admin;
 
 use \YesTicket\PluginOptions;
 
-include_once("settings_section.php");
+include_once(__DIR__ . "/settings_section.php");
 include_once(__DIR__ . "/../helpers/plugin_options.php");
 
 /**
@@ -83,7 +83,7 @@ class SettingsRequired extends SettingsSection
    */
   public function render_api_key()
   {
-    $api_key = PluginOptions::getInstance()->getApiKey();
+    $api_key = \esc_attr((string) PluginOptions::getInstance()->getApiKey());
     $opt_name = PluginOptions::SETTINGS_REQUIRED_KEY;
     print <<<EOD
         <input type='text'
@@ -99,7 +99,7 @@ EOD;
    */
   public function render_organizer_id()
   {
-    $organizer_id = PluginOptions::getInstance()->getOrganizerID();
+    $organizer_id = \esc_attr((string) PluginOptions::getInstance()->getOrganizerID());
     $opt_name = PluginOptions::SETTINGS_REQUIRED_KEY;
     print <<<EOD
       <input type='number'

@@ -4,8 +4,8 @@ namespace YesTicket\Admin;
 
 use \YesTicket\PluginOptions;
 
-include_once("examples_page.php");
-include_once("settings_page.php");
+include_once(__DIR__ . "/examples_page.php");
+include_once(__DIR__ . "/settings_page.php");
 include_once(__DIR__ . "/../helpers/functions.php");
 include_once(__DIR__ . "/../helpers/plugin_options.php");
 
@@ -21,7 +21,7 @@ class PluginMenu
    */
   public function get_capability()
   {
-    return 'install_plugins';
+    return 'manage_options';
   }
 
   /**

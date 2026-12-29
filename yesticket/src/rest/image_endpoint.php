@@ -3,7 +3,6 @@
 namespace YesTicket\Rest;
 
 use \WP_Http;
-use \WP_Error;
 use \WP_REST_Server;
 use \WP_REST_Request;
 use \WP_REST_Response;
@@ -86,7 +85,8 @@ class ImageEndpoint
    */
   public function validationCallback($param, $request = null, $key = null)
   {
-    if (!is_numeric($param) || $param < 1) {
+    if (!is_numeric($param) || $param < 0) {
+      // 0 is the placeholder
       return false;
     }
     if (((int)$param != $param)) {
@@ -102,15 +102,42 @@ class ImageEndpoint
    * @param WP_REST_Request $wp_request
    * 
    * @return WP_REST_Response
-   * @return WP_Error
    */
   public function handleRequest($wp_request)
   {
+    if (!$this->hasValidSignature($wp_request)) {
+      // Also happens for addresses of older versions, which are still in a page cache
+      return $this->redirect($this->api->getYesTicketUrlOfImage($wp_request));
+    }
     $result = $this->api->getEventImage($wp_request);
     if (\is_wp_error($result)) {
-      return new WP_REST_Response(null, WP_Http::TEMPORARY_REDIRECT, array('Location' => $result->get_error_data()));
+      return $this->redirect($result->get_error_data());
     }
     return new WP_REST_Response($result, WP_Http::OK, array('Content-Type' => $result->get_content_type()));
+  }
+
+  /**
+   * Everybody can call our route. We only fetch and cache pictures, if this website has created the address.
+   * Otherwise the database could be filled with pictures of any event.
+   * 
+   * @param WP_REST_Request $wp_request
+   * 
+   * @return boolean
+   */
+  private function hasValidSignature($wp_request)
+  {
+    $signature = $wp_request['sig'];
+    return \is_string($signature) && \hash_equals(\ytp_picture_signature($wp_request['event_id']), $signature);
+  }
+
+  /**
+   * @param string $url
+   * 
+   * @return WP_REST_Response
+   */
+  private function redirect($url)
+  {
+    return new WP_REST_Response(null, WP_Http::TEMPORARY_REDIRECT, array('Location' => $url));
   }
 
   /**
@@ -120,11 +147,16 @@ class ImageEndpoint
    * @param WP_REST_Response $result
    * @param WP_REST_Request $request
    * @param WP_REST_Server $server
+   * 
+   * @return boolean TRUE if the answer was sent out, by us or by somebody else
    */
   public function servePicture($served, $result)
   {
-    if ($served || $result->is_error()) {
+    if ($served) {
       // Request was already sent out
+      return $served;
+    }
+    if ($result->is_error()) {
       return false;
     }
     if (\stripos($result->get_matched_route(), '/yesticket/v1/picture') === false) {

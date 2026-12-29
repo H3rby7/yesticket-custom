@@ -103,7 +103,7 @@ class EventsListShortcodeTest extends YTP_TranslateTestCase
       ->expects($this->once())
       ->method('getEvents')
       // Expect call using the defaults
-      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'theme' => 'light', 'grep' => NULL, 'ticketlink' => 'no',)))
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'theme' => 'light', 'grep' => NULL, 'weekday' => 'no', 'ticketlink' => 'no',)))
       ->willReturn($mock_result);
     // Translations
     $expectedType = $this->expectTranslate("Performance");
@@ -141,7 +141,7 @@ class EventsListShortcodeTest extends YTP_TranslateTestCase
       ->expects($this->once())
       ->method('getEvents')
       // Expect call using different type, theme and ticketlink
-      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'performance', 'count' => 100, 'theme' => 'dark', 'grep' => NULL, 'ticketlink' => 'yes',)))
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'performance', 'count' => 100, 'theme' => 'dark', 'grep' => NULL, 'weekday' => 'no', 'ticketlink' => 'yes',)))
       ->willReturn($mock_result);
     // Translations
     $this->expectTranslate("Tickets");
@@ -171,6 +171,7 @@ class EventsListShortcodeTest extends YTP_TranslateTestCase
       'count' => 69,
       'theme' => 'dark',
       'grep' => 'f',
+      'weekday' => 'yes',
       'ticketlink' => 'yes',
     );
     // Mock API

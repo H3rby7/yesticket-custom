@@ -10,8 +10,13 @@ class HelperFunctionsTest extends WP_UnitTestCase
    */
   function test_ytp_getImageUrl()
   {
-    $this->assertSame('http://example.org/wp-content/plugins/yesticket/src/img/', \ytp_getImageUrl(''));
-    $this->assertSame('http://example.org/wp-content/plugins/yesticket/src/img/my-image.png', \ytp_getImageUrl('my-image.png'));
+    // The folder is named by the ZIP file or by WordPress, so it can have any name.
+    global $wp_plugin_paths;
+    $folder = \wp_normalize_path(WP_PLUGIN_DIR . '/any-folder');
+    $wp_plugin_paths[$folder] = \wp_normalize_path(\dirname(YTP_PLUGIN_FILE));
+    $url = \ytp_getImageUrl('my-image.png');
+    unset($wp_plugin_paths[$folder]);
+    $this->assertSame('http://example.org/wp-content/plugins/any-folder/src/img/my-image.png', $url);
   }
 
 
@@ -243,5 +248,17 @@ class HelperFunctionsTest extends WP_UnitTestCase
     ] as $invalid) {
       $this->assertSame($invalid[1], \ytp_css_value($invalid[0]), "'{$invalid[0]}' should get changed to '{$invalid[1]}'");
     }
+  }
+
+  /**
+   * @covers ::ytp_render_date
+   * @covers ::ytp_render_date_and_time
+   */
+  function test_dates_with_weekday()
+  {
+    $this->assertSame('Tue, February 1, 2022', \ytp_render_date('2022-02-01 20:00:00', true));
+    \ob_start();
+    \ytp_render_date_and_time('2022-02-01 20:00:00', true);
+    $this->assertSame('Tue, February 1, 2022 at 8:00 PM', \ob_get_clean());
   }
 }

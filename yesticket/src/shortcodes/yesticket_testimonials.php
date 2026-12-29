@@ -51,6 +51,8 @@ class Testimonials extends Templater
       'key' => NULL,
       'type' => 'all',
       'count' => 100,
+      'grep' => NULL,
+      'days' => NULL,
       'design' => 'basic',
       'details' => 'no',
     ), $atts, 'yesticket_testimonials');
@@ -80,8 +82,13 @@ class Testimonials extends Templater
   protected function render_template($template, $variables = array())
   {
     \ob_start();
-    parent::render_template($template, $variables);
-    return \ob_get_clean();
+    try {
+      parent::render_template($template, $variables);
+      return \ob_get_contents();
+    } finally {
+      // Also after an exception, otherwise the rest of the page gets lost
+      \ob_end_clean();
+    }
   }
 
   /**

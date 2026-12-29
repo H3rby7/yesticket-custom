@@ -46,7 +46,7 @@ class EventsCards extends EventUsingShortcode
   {
     $content = "";
     foreach ($result as $item) {
-      $content .= $this->render_template('event_card', \compact("item"));
+      $content .= $this->render_template('event_card', \compact("item", "att"));
     }
     return $content;
   }

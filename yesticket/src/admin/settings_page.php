@@ -4,9 +4,9 @@ namespace YesTicket\Admin;
 
 use \YesTicket\PluginOptions;
 
-include_once("settings_required.php");
-include_once("settings_section.php");
-include_once("settings_technical.php");
+include_once(__DIR__ . "/settings_required.php");
+include_once(__DIR__ . "/settings_section.php");
+include_once(__DIR__ . "/settings_technical.php");
 include_once(__DIR__ . "/../helpers/plugin_options.php");
 
 
@@ -40,7 +40,7 @@ class SettingsPage extends SettingsSection
    */
   public function get_capability()
   {
-    return 'install_plugins';
+    return 'manage_options';
   }
 
   /**

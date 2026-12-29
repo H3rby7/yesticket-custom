@@ -90,13 +90,45 @@ class EventTest extends WP_UnitTestCase
   }
 
   /**
+   * @param string $base expected address of the REST API
+   * @param int $id expected ID of the picture
+   * @param string $url to check
+   */
+  private function assertPictureUrl($base, $id, $url)
+  {
+    $sig = \ytp_picture_signature($id);
+    $this->assertNotEmpty($sig);
+    $this->assertSame("{$base}yesticket/v1/picture/$id?sig=$sig", $url);
+  }
+
+  public function setUp(): void
+  {
+    parent::setUp();
+    $this->set_permalink_structure('/%postname%/');
+  }
+
+  /**
    * @covers YesTicket\Model\Event
    */
   function test_getPictureUrl_event_id_present()
   {
     $input = new Event(true);
     $input->event_id = 1;
-    $this->assertSame('http://example.org/wp-json/yesticket/v1/picture/1', $input->getPictureUrl());
+    $this->assertPictureUrl('http://example.org/wp-json/', 1, $input->getPictureUrl());
+  }
+
+  /**
+   * Without permalinks there is no address 'wp-json'.
+   * @covers YesTicket\Model\Event
+   */
+  function test_getPictureUrl_plain_permalinks()
+  {
+    $this->set_permalink_structure('');
+    $input = new Event(true);
+    $input->event_id = 1;
+    \parse_str(\parse_url($input->getPictureUrl(), \PHP_URL_QUERY), $query);
+    $this->assertSame('/yesticket/v1/picture/1', $query['rest_route']);
+    $this->assertSame(\ytp_picture_signature(1), $query['sig']);
   }
 
   /**
@@ -106,7 +138,7 @@ class EventTest extends WP_UnitTestCase
   {
     $input = new Event(true);
     $input->event_picture_url = 'https://www.yesticket.org/picture.php?event=69';
-    $this->assertSame('http://example.org/wp-json/yesticket/v1/picture/69', $input->getPictureUrl());
+    $this->assertPictureUrl('http://example.org/wp-json/', 69, $input->getPictureUrl());
   }
 
   /**
@@ -116,7 +148,7 @@ class EventTest extends WP_UnitTestCase
   {
     $input = new Event(true);
     $input->event_picture_url = 'https://www.yesticket.org/picture_me.php?type=event&id=96';
-    $this->assertSame('http://example.org/wp-json/yesticket/v1/picture/96', $input->getPictureUrl());
+    $this->assertPictureUrl('http://example.org/wp-json/', 96, $input->getPictureUrl());
   }
 
   /**
@@ -135,7 +167,7 @@ class EventTest extends WP_UnitTestCase
   function test_getPictureUrl_no_eventId_and_pictureUrl_is_null()
   {
     $input = new Event(true);
-    $this->assertSame("http://example.org/wp-json/yesticket/v1/picture/0", $input->getPictureUrl());
+    $this->assertPictureUrl('http://example.org/wp-json/', 0, $input->getPictureUrl());
   }
 
   /**
@@ -145,7 +177,7 @@ class EventTest extends WP_UnitTestCase
   {
     $input = new Event(true);
     $input->event_picture_url = "not an url";
-    $this->assertSame("http://example.org/wp-json/yesticket/v1/picture/0", $input->getPictureUrl());
+    $this->assertPictureUrl('http://example.org/wp-json/', 0, $input->getPictureUrl());
   }
 
   /**
@@ -161,7 +193,7 @@ class EventTest extends WP_UnitTestCase
   /**
    * @covers YesTicket\Model\Event
    */
-  function test_getPictureUrl_eventId_given_but_no_fopen_allowed()
+  function test_getPictureUrl_eventId_given_but_no_cache_wanted()
   {
     $input = new Event(false);
     $input->event_id = 1;
@@ -173,13 +205,15 @@ class EventTest extends WP_UnitTestCase
   /**
    * @covers YesTicket\Model\Event
    */
-  function test_getPictureUrl_respects_site_url()
+  function test_getPictureUrl_wordpress_files_in_subfolder()
   {
+    // Only the files are in the subfolder, the REST API belongs to the address of the website
     $oldSite = \get_option('siteurl');
-    \update_option('siteurl', 'http://another-example.org/subpath');
+    \update_option('siteurl', 'http://example.org/subpath');
     $input = new Event(true);
     $input->event_id = 1;
-    $this->assertSame('http://another-example.org/subpath/wp-json/yesticket/v1/picture/1', $input->getPictureUrl());
+    $this->assertPictureUrl('http://example.org/wp-json/', 1, $input->getPictureUrl());
+    \update_option('siteurl', $oldSite);
   }
 
   private function getInputEventJson()

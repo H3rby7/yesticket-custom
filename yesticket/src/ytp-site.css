@@ -175,6 +175,20 @@
 	flex: 99999 1 min-content;
 	min-width: 24em;
 }
+.ytp-event-picture {
+	/* Next to the event. If there is not enough space, it moves above the event and takes the full width. */
+	flex: 1 1 12em;
+	min-width: 0;
+	max-width: 100%;
+	height: auto;
+	aspect-ratio: 1200 / 628;
+	object-fit: cover;
+	align-self: flex-start;
+	border-radius: 4px;
+}
+.ytp-event-picture + .ytp-event-info {
+	min-width: 16em;
+}
 .ytp-event-ticket {
 	flex: 1 0 auto;
 	text-align: center;
@@ -368,8 +382,17 @@ a:hover .ytp-event-card-body,
 a:focus .ytp-event-card-body {
 	overflow: visible;
 }
-.ytp-event-card-month {
+.ytp-event-card-month,
+.ytp-event-card-weekday {
 	text-transform: uppercase;
+}
+/* One more line of text, see line-height above */
+.ytp-event-card-with-weekday {
+	height: calc(240px + 1.15em);
+}
+.ytp-event-card-with-weekday .ytp-event-card-text-wrapper {
+	min-height: calc(92px + 1.15em);
+	height: calc(92px + 1.15em);
 }
 .ytp-event-card-day {
 	font-family: 'Zilla Slab', serif;

@@ -24,7 +24,20 @@ if (!function_exists('is_countable')) {
  */
 function ytp_getImageUrl($fileName)
 {
-  return \plugins_url('yesticket/src/img/' . $fileName);
+  return \plugins_url('src/img/' . $fileName, YTP_PLUGIN_FILE);
+}
+
+/**
+ * Signature for the address of an event picture.
+ * Proves that this website has created the address, see ImageEndpoint.
+ * 
+ * @param int $event_id
+ * 
+ * @return string
+ */
+function ytp_picture_signature($event_id)
+{
+  return \substr(\wp_hash('yesticket-picture-' . (int) $event_id), 0, 20);
 }
 
 /**
@@ -77,28 +90,30 @@ function ytp_to_local_datetime($datetimestring)
  * Print date and time in localized format
  * 
  * @param string $datetimestring
+ * @param boolean $with_weekday
  */
-function ytp_render_date_and_time($datetimestring)
+function ytp_render_date_and_time($datetimestring, $with_weekday = false)
 {
   $date = \ytp_to_local_datetime($datetimestring);
   /* translators: date format when using date and time, see http://php.net/date */
   $format = __("F j, Y \a\\t g:i A", "yesticket");
-  echo \wp_date($format, $date->getTimestamp());
+  echo \wp_date(($with_weekday ? 'D, ' : '') . $format, $date->getTimestamp());
 }
 
 /**
  * Render date in localized format
  * 
  * @param string $datetimestring
+ * @param boolean $with_weekday
  * 
  * @return string
  */
-function ytp_render_date($datetimestring)
+function ytp_render_date($datetimestring, $with_weekday = false)
 {
   $date = \ytp_to_local_datetime($datetimestring);
   /* translators: date format when using only the date, see http://php.net/date */
   $format = __("F j, Y", "yesticket");
-  return \wp_date($format, $date->getTimestamp());
+  return \wp_date(($with_weekday ? 'D, ' : '') . $format, $date->getTimestamp());
 }
 
 /**

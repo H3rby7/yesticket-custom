@@ -65,6 +65,16 @@ class ImageEndpointTest extends WP_UnitTestCase
   }
 
   /**
+   * Request with the signature, which is part of all addresses shown on the website
+   */
+  private function signedRequest($event_id = 123)
+  {
+    $request = new WP_REST_Request('GET', "/yesticket/v1/picture/$event_id");
+    $request->set_query_params(array('sig' => \ytp_picture_signature($event_id)));
+    return $request;
+  }
+
+  /**
    * Initiate Mock for @see ImageApi
    */
   private function initMock()
@@ -86,7 +96,7 @@ class ImageEndpointTest extends WP_UnitTestCase
   {
     $mock_result = getCachedImage('image/jpeg', '\imagejpeg');
     $cache_mock = $this->initMock();
-    $request = new WP_REST_Request('GET', '/yesticket/v1/picture/123');
+    $request = $this->signedRequest();
     $cache_mock
       ->expects($this->once())
       ->method('getEventImage')
@@ -105,10 +115,27 @@ class ImageEndpointTest extends WP_UnitTestCase
   /**
    * @covers YesTicket\Rest\ImageEndpoint
    */
+  function test_handleRequest_without_valid_signature_expect_redirect_only()
+  {
+    // Anybody can call this address. Only pictures of events shown on this website may fill the database.
+    foreach (array(array(), array('sig' => 'wrong'), array('sig' => \ytp_picture_signature(124)), array('sig' => array('a'))) as $params) {
+      $api_mock = $this->initMock();
+      $api_mock->expects($this->never())->method('getEventImage');
+      $request = new WP_REST_Request('GET', '/yesticket/v1/picture/123');
+      $request->set_query_params($params);
+      $response = $this->server->dispatch($request);
+      $this->assertSame(307, $response->get_status());
+      $this->assertSame('https://www.yesticket.org/picture.php?event=123', $response->get_headers()['Location']);
+    }
+  }
+
+  /**
+   * @covers YesTicket\Rest\ImageEndpoint
+   */
   function test_handleRequest_given_exception_expect_redirect()
   {
     $cache_mock = $this->initMock();
-    $request = new WP_REST_Request('GET', '/yesticket/v1/picture/123');
+    $request = $this->signedRequest();
     $cache_mock
       ->expects($this->once())
       ->method('getEventImage')
@@ -129,7 +156,8 @@ class ImageEndpointTest extends WP_UnitTestCase
   function test_validations()
   {
     $this->assertFalse(ImageEndpoint::getInstance()->validationCallback("a"), "String should not be valid!");
-    $this->assertFalse(ImageEndpoint::getInstance()->validationCallback("0"), "'0' should not be valid!");
+    $this->assertFalse(ImageEndpoint::getInstance()->validationCallback("-1"), "'-1' should not be valid!");
+    $this->assertTrue(ImageEndpoint::getInstance()->validationCallback("0"), "'0' is the placeholder and should be valid!");
     $this->assertFalse(ImageEndpoint::getInstance()->validationCallback("1.5"), "'1.5' should not be valid!");
     $this->assertTrue(ImageEndpoint::getInstance()->validationCallback("1"), "'1' should be valid!");
   }
@@ -137,11 +165,14 @@ class ImageEndpointTest extends WP_UnitTestCase
   /**
    * @covers YesTicket\Rest\ImageEndpoint
    */
-  function test_serveImage_already_served_expect_false()
+  function test_serveImage_already_served_expect_true()
   {
+    // If another plugin has sent the answer, it has to stay that way.
     $result = new WP_REST_Response();
     $result->set_matched_route('/yesticket/v1/picture');
-    $this->assertFalse(ImageEndpoint::getInstance()->servePicture(true, $result));
+    $this->assertTrue(ImageEndpoint::getInstance()->servePicture(true, $result));
+    $result->set_matched_route('/other-namespace/v1/file');
+    $this->assertTrue(ImageEndpoint::getInstance()->servePicture(true, $result));
   }
 
   /**

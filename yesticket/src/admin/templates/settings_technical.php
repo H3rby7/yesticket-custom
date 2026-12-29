@@ -7,6 +7,7 @@
     ?>
   </form>
   <form action="admin.php?page=<?php echo $this->get_parent_slug() . $tab; ?>" method="post">
+    <?php \wp_nonce_field('yesticket-clear-cache', '_wpnonce', false); ?>
     <input type="hidden" name="clear-cache" value="1" />
     <label for="clear-cache_submit"><?php
                                     /* translators: The sentence ends with a button 'Clear Cache' (can be translated at that msgId) */

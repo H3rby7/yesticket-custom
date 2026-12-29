@@ -2,7 +2,7 @@
 
 namespace YesTicket;
 
-include_once("functions.php");
+include_once(__DIR__ . "/functions.php");
 
 /**
  * Manage the plugin's wp options
@@ -120,8 +120,19 @@ class PluginOptions
     \register_setting(
       $option_group,
       PluginOptions::SETTINGS_TECHNICAL_KEY,
-      $this->settings_technical_args
+      $this->settings_technical_args + array('sanitize_callback' => array($this, 'sanitize_technical'))
     );
+  }
+
+  /**
+   * @param mixed $input from the settings form
+   * 
+   * @return array
+   */
+  public function sanitize_technical($input)
+  {
+    $minutes = isset($input['cache_time_in_minutes']) ? (int) $input['cache_time_in_minutes'] : 0;
+    return array('cache_time_in_minutes' => $minutes < 1 ? 60 : $minutes);
   }
 
   /**
@@ -134,7 +145,22 @@ class PluginOptions
     \register_setting(
       $option_group,
       PluginOptions::SETTINGS_REQUIRED_KEY,
-      $this->settings_required_args
+      $this->settings_required_args + array('sanitize_callback' => array($this, 'sanitize_required'))
+    );
+  }
+
+  /**
+   * @param mixed $input from the settings form
+   * 
+   * @return array
+   */
+  public function sanitize_required($input)
+  {
+    $organizer_id = isset($input['organizer_id']) ? (int) $input['organizer_id'] : 0;
+    $api_key = isset($input['api_key']) ? \wp_strip_all_tags((string) $input['api_key']) : '';
+    return array(
+      'organizer_id' => $organizer_id > 0 ? (string) $organizer_id : '',
+      'api_key' => \preg_replace('/[^\w-]/', '', $api_key),
     );
   }
 
@@ -171,14 +197,12 @@ class PluginOptions
    */
   public function getCacheTimeInMinutes()
   {
-    $minutes = $this->getOptionNumber(
+    // The settings form saves a string
+    $minutes = (int) $this->getOptionNumber(
       PluginOptions::SETTINGS_TECHNICAL_KEY,
       'cache_time_in_minutes'
     );
-    if (!isset($minutes) || !\is_numeric($minutes) || !is_int($minutes) || $minutes < 1) {
-      $minutes = 60;
-    }
-    return \intval($minutes);
+    return $minutes < 1 ? 60 : $minutes;
   }
 
   /**

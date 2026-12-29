@@ -8,7 +8,8 @@ if [ $# -lt 1 ]; then
 fi
 
 SOURCE_DIR=$1
-BUILD_DIR=$1/dist
+# WordPress needs a folder inside of the ZIP. It must keep its name, otherwise an upload is installed as additional plugin.
+BUILD_DIR=$1/dist/wordpress_yesticket
 
 LANGUAGE_DIR=$BUILD_DIR/src/languages
 CODE_DIR=$SOURCE_DIR/yesticket/*
@@ -16,8 +17,8 @@ OUT_ZIP_PATH=$SOURCE_DIR/yesticket.zip
 CHANGELOG_PATH=$SOURCE_DIR/CHANGELOG.md
 
 echo "preparing build-dir: ${BUILD_DIR}"
-rm -rf $BUILD_DIR
-mkdir $BUILD_DIR
+rm -rf $SOURCE_DIR/dist
+mkdir -p $BUILD_DIR
 
 echo "clearing existing build artifact ${OUT_ZIP_PATH}"
 rm -f $OUT_ZIP_PATH
