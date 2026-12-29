@@ -1,14 +1,15 @@
 # START PHPUNIT Setup
-ARG VERSION_PHP=7.2
-ARG VERSION_PHP_UNIT=8
+ARG VERSION_PHP=8.3
+ARG VERSION_PHP_UNIT=9
 # https://hub.docker.com/r/wordpressdevelop/phpunit/tags
 FROM wordpressdevelop/phpunit:$VERSION_PHP_UNIT-php-$VERSION_PHP-fpm
-ARG VERSION_WP=6.1.1
-ARG VERSION_XDEBUG=3.1.6
+
 # For MacOS-X SED set to '-i .bak'
 ARG SED_OPTION=-i
 RUN apt-get update && \
     apt-get install -y mariadb-client wget curl subversion
+
+ARG VERSION_XDEBUG=3.5.3
 RUN wget https://xdebug.org/files/xdebug-$VERSION_XDEBUG.tgz && \
     tar -xzf xdebug-$VERSION_XDEBUG.tgz && \
     cd xdebug-$VERSION_XDEBUG && \
@@ -24,6 +25,8 @@ COPY yesticket/composer.* .
 RUN composer config --global vendor-dir /tmp/vendor && \
     composer update -n
 RUN mkdir -p /tmp/wordpress-tests-lib
+
+ARG VERSION_WP=7.2
 RUN svn co --quiet https://develop.svn.wordpress.org/tags/$VERSION_WP/tests/phpunit/includes/ /tmp/wordpress-tests-lib/includes && \
     svn co --quiet https://develop.svn.wordpress.org/tags/$VERSION_WP/tests/phpunit/data/ /tmp/wordpress-tests-lib/data
 

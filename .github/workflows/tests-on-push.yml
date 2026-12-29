@@ -171,7 +171,7 @@ jobs:
           svn co --quiet https://develop.svn.wordpress.org/tags/$VERSION_WP/tests/phpunit/includes/ $WP_TESTS_DIR/includes
           svn co --quiet https://develop.svn.wordpress.org/tags/$VERSION_WP/tests/phpunit/data/ $WP_TESTS_DIR/data
           cp ${{ github.workspace }}/config/wp-tests-config.php $WP_TESTS_DIR/wp-tests-config.php
-          sed -i "s/mysql_phpunit/$DB_HOST/" $WP_TESTS_DIR/wp-tests-config.php
+          sed -i "s/mariadb_phpunit/$DB_HOST/" $WP_TESTS_DIR/wp-tests-config.php
       - name: Prepare phpunit.xml
         run: |
           sed -i "s|/app/coverage-reports|${{ github.workspace }}/coverage-reports|g" ${{ github.workspace }}/yesticket/phpunit.xml
