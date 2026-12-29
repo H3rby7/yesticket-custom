@@ -158,6 +158,19 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
     $this->assertHtmlContainsText("Name of E=2161", $item, "Item should not show event_name, because \$att details is 'yes'");
   }
 
+  function test_options_with_formatting_of_visual_editor()
+  {
+    $api_mock = $this->initMock();
+    $api_mock->expects($this->once())
+      ->method('getTestimonials')
+      ->with($this->callback(function ($att) {
+        return $att['grep'] === 'Hamlet' && $att['days'] === '90';
+      }))
+      ->will($this->returnValue([]));
+    $this->expectTranslate("At this time no audience feedback is present.");
+    Testimonials::shortCode(\shortcode_parse_atts('<code>grep="Hamlet"</code> <span style="color: red">days="90"</span>'));
+  }
+
   function test_shortcode_set_all_att()
   {
     $input_att = array(

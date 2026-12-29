@@ -27,6 +27,7 @@ All existing shortcodes and settings keep working. New options are switched off 
 * The settings were not available on websites which don't allow the installation of plugins.
 * Browsers kept old styles and scripts after an update.
 * A broken date could cut off the rest of the page.
+* Options copied into a visual editor were ignored without any message, if they kept their formatting or typographic quotes.
 * The shortcodes page explained `type="festivals"`, but only `type="festival"` works.
 * Warnings with PHP 8.1 and newer.
 

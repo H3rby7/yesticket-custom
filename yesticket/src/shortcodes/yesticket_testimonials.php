@@ -55,7 +55,7 @@ class Testimonials extends Templater
       'days' => NULL,
       'design' => 'basic',
       'details' => 'no',
-    ), $atts, 'yesticket_testimonials');
+    ), \ytp_repair_shortcode_atts($atts), 'yesticket_testimonials');
     return Testimonials::getInstance()->get($att);
   }
 

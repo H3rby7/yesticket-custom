@@ -172,4 +172,12 @@ class EventUsingShortcodeTest extends WP_UnitTestCase
     $this->assertStringContainsString('<img class="ytp-event-picture" src="' . $picture . '"', $with);
     $this->assertStringNotContainsString('<img', $this->getOutput(\YesTicket\Events::class, array()));
   }
+
+  function test_options_with_formatting_of_visual_editor()
+  {
+    $att = \shortcode_parse_atts('details="yes" <code>picture="yes"</code> <span style="color: red">weekday="yes"</span>');
+    $output = $this->getOutput(\YesTicket\Events::class, $att);
+    $this->assertStringContainsString('ytp-event-picture', $output);
+    $this->assertStringContainsString('Fri, March 12, 2027', $output);
+  }
 }

@@ -84,7 +84,7 @@ abstract class EventUsingShortcode extends Templater
   public function get($atts)
   {
     \wp_enqueue_style('yesticket');
-    $att = $this->shortCodeArgs($atts);
+    $att = $this->shortCodeArgs(\ytp_repair_shortcode_atts($atts));
     $content = \ytp_render_shortcode_container_div($this->cssClass, $att);
     try {
       $result = $this->api->getEvents($att);
