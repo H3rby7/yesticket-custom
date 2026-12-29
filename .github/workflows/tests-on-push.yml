@@ -242,16 +242,16 @@ jobs:
         uses: sjinks/setup-wordpress-test-library@v3.1.1
         with:
           version: ${{ matrix.version_wordpress }}
-          dir: ${{ github.workspace }}/tmp
+          dir: /tmp
       - name: Prepare WP Test-lib files
         env:
           VERSION_WP: ${{ matrix.version_wordpress }}
-          WP_TEST_LIB_DIR: ${{ github.workspace }}/tmp/wordpress-test-library # in line with 'sjinks/setup-wordpress-test-library'
+          WP_TEST_LIB_DIR: /tmp/wordpress-test-library # in line with 'sjinks/setup-wordpress-test-library'
         run: |
           DB_HOST=127.0.0.1:${{ job.services.mariadb.ports[3306] }}
           echo -n Will connect to DB at $DB_HOST
-          cp ${{ github.workspace }}/config/wp-tests-config.php $WP_TESTS_DIR/wp-tests-config.php
-          sed -i "s/mariadb_phpunit/$DB_HOST/" $WP_TESTS_DIR/wp-tests-config.php
+          cp ${{ github.workspace }}/config/wp-tests-config.php $WP_TEST_LIB_DIR/wp-tests-config.php
+          sed -i "s/mariadb_phpunit/$DB_HOST/" $WP_TEST_LIB_DIR/wp-tests-config.php
       - name: Prepare phpunit.xml
         run: |
           sed -i "s|/app/coverage-reports|${{ github.workspace }}/coverage-reports|g" ${{ github.workspace }}/yesticket/phpunit.xml
