@@ -54,10 +54,6 @@ class Api
    * @var array(array)
    */
   private $apiEndpoints = array(
-    '1' => array(
-      'events' => 'events-endpoint.php',
-      'testimonials' => 'testimonials-endpoint.php',
-    ),
     '2' => array(
       'events' => 'v2/events.php',
       'testimonials' => 'v2/testimonials.php',
