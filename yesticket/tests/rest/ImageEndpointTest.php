@@ -58,10 +58,8 @@ class ImageEndpointTest extends WP_UnitTestCase
   {
     $_class = new ReflectionClass(ImageEndpoint::class);
     $_instance_prop = $_class->getProperty("instance");
-    $_instance_prop->setAccessible(true);
-    $_instance_prop->setValue(NULL);
+    $_instance_prop->setValue(NULL, NULL);
     $this->assertNotEmpty(ImageEndpoint::getInstance());
-    $_instance_prop->setAccessible(false);
   }
 
   /**
@@ -71,7 +69,6 @@ class ImageEndpointTest extends WP_UnitTestCase
   {
     // Inject Mock into API::$instance
     $_cache_property = new ReflectionProperty(ImageEndpoint::class, "api");
-    $_cache_property->setAccessible(true);
     $instance = ImageEndpoint::getInstance();
     $cache_mock = $this->createMock(ImageApi::class);
     $_cache_property->setValue($instance, $cache_mock);

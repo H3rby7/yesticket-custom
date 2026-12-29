@@ -30,7 +30,6 @@ class ApiTest extends WP_UnitTestCase
   {
     // Inject Mock into API::$instance
     $_cache_property = new ReflectionProperty(Api::class, "cache");
-    $_cache_property->setAccessible(true);
     $instance = Api::getInstance();
     $cache_mock = $this->createMock(RestCache::class);
     $_cache_property->setValue($instance, $cache_mock);

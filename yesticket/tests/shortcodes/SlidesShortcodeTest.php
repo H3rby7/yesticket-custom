@@ -21,7 +21,6 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
   {
     // Inject Mock into API::$instance
     $_cache_property = new ReflectionProperty(Slides::class, "api");
-    $_cache_property->setAccessible(true);
     $instance = Slides::getInstance();
     $api_mock = $this->createMock(Api::class);
     $_cache_property->setValue($instance, $api_mock);

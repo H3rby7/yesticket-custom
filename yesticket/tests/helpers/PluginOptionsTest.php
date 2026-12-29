@@ -19,10 +19,8 @@ class PluginOptionsTest extends WP_UnitTestCase
   {
     $_class = new ReflectionClass(PluginOptions::class);
     $_instance_prop = $_class->getProperty("instance");
-    $_instance_prop->setAccessible(true);
-    $_instance_prop->setValue(NULL);
+    $_instance_prop->setValue(NULL, NULL);
     $this->assertNotEmpty(PluginOptions::getInstance());
-    $_instance_prop->setAccessible(false);
   }
 
   /**

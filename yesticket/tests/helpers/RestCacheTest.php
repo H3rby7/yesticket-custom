@@ -16,10 +16,8 @@ class RestCacheTest extends WP_UnitTestCase
   {
     $_class = new ReflectionClass(RestCache::class);
     $_instance_prop = $_class->getProperty("instance");
-    $_instance_prop->setAccessible(true);
-    $_instance_prop->setValue(NULL);
+    $_instance_prop->setValue(NULL, NULL);
     $this->assertNotEmpty(RestCache::getInstance());
-    $_instance_prop->setAccessible(false);
   }
 
   /**

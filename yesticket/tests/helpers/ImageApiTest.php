@@ -24,10 +24,8 @@ class ImageApiTest extends WP_UnitTestCase
   {
     $_class = new ReflectionClass(ImageApi::class);
     $_instance_prop = $_class->getProperty("instance");
-    $_instance_prop->setAccessible(true);
-    $_instance_prop->setValue(NULL);
+    $_instance_prop->setValue(NULL, NULL);
     $this->assertNotEmpty(ImageApi::getInstance());
-    $_instance_prop->setAccessible(false);
   }
 
   /**
@@ -37,7 +35,6 @@ class ImageApiTest extends WP_UnitTestCase
   {
     // Inject Mock into ImageApi::$instance
     $_cache_property = new ReflectionProperty(ImageApi::class, "cache");
-    $_cache_property->setAccessible(true);
     $instance = ImageApi::getInstance();
     $cache_mock = $this->createMock(ImageCache::class);
     $_cache_property->setValue($instance, $cache_mock);
