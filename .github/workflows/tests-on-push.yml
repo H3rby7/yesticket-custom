@@ -239,7 +239,7 @@ jobs:
           composer dump-autoload
           ls -al `composer config vendor-dir --absolute`
       - name: Set up WordPress and WordPress Test Library
-        uses: sjinks/setup-wordpress-test-library@v3
+        uses: sjinks/setup-wordpress-test-library@v3.1.1
         with:
           version: ${{ matrix.version_wordpress }}
           dir: ${{ github.workspace }}/tmp
