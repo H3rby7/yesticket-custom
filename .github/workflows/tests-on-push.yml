@@ -242,6 +242,9 @@ jobs:
         uses: awalsh128/cache-apt-pkgs-action@v2.0.0
         with:
           packages: subversion
+      - name: Prep WordPress Test Library DIR
+        run: |
+          mkdir -p ${{ github.workspace }}/tmp
       - name: Set up WordPress and WordPress Test Library
         uses: sjinks/setup-wordpress-test-library@v3.1.1
         with:
