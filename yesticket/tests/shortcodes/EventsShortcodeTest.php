@@ -168,6 +168,10 @@ class EventsShortcodeTest extends YTP_TranslateTestCase
     $this->assertHtmlContainsText("March 20, 2161 at 8:00 PM", $item, "Item should show the date and time.");
     $this->assertHtmlContainsText("my test event 2161", $item, "Item should show the event_name.");
     $this->assertHtmlContainsText("My amazing stage 2161", $item, "Item should show the location_name.");
+    $this->assertHtmlContainsText("Test Ave. 2161", $item, "Item should show the location_street.");
+    $this->assertHtmlContainsText("ZIP-Code 2161", $item, "Item should show the location_zip.");
+    $this->assertHtmlContainsText("State of the Art 2161", $item, "Item should show the location_state.");
+    $this->assertHtmlContainsText("Country 2161", $item, "Item should show the location_country.");
     $this->assertHtmlContainsText("Paradise City 2161", $item, "Item should show the location_city.");
     // Assert no details are shown
     $this->assertHtmlContainsText("This is the event description of event 2161", $item, "Item should provide details, as \$att details is 'yes'");
@@ -214,7 +218,11 @@ class EventsShortcodeTest extends YTP_TranslateTestCase
     $e->event_name = "my test event $event_id";
     $e->event_type = $event_type;
     $e->location_name = "My amazing stage $event_id";
+    $e->location_street = "Test Ave. $event_id";
+    $e->location_zip = "ZIP-Code $event_id";
     $e->location_city = "Paradise City $event_id";
+    $e->location_state = "State of the Art $event_id";
+    $e->location_country = "Country $event_id";
     $e->event_datetime = "{$event_id}-03-20 20:00:00";
     $e->yesticket_booking_url = "https://link-to-my-tickets/event-{$event_id}";
     $e->event_description = "This is the event description of event {$event_id}";
