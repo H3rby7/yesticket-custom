@@ -3,12 +3,8 @@ services:
     build:
       context: .
       dockerfile: tools/phpunit.dockerfile
-      args:
-        VERSION_PHP: 8.3
-        VERSION_PHP_UNIT: 9
-        VERSION_WP: 7.2
-        VERSION_XDEBUG: 3.5.3
-        SED_OPTION: '-i'
+      # args:
+      #   VERSION_PHP: 8.6
     working_dir: /app/yesticket
     command: phpunit
     environment:

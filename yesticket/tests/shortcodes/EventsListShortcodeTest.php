@@ -23,9 +23,7 @@ class EventsListShortcodeTest extends YTP_TranslateTestCase
     $_cache_property = new ReflectionProperty(EventsList::class, "api");
     $_cache_property->setAccessible(true);
     $instance = EventsList::getInstance();
-    $api_mock = $this->getMockBuilder(Api::class)
-      ->setMethods(['getEvents'])
-      ->getMock();
+    $api_mock = $this->createMock(Api::class);
     $_cache_property->setValue($instance, $api_mock);
     return $api_mock;
   }
@@ -59,10 +57,11 @@ class EventsListShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->anything())
-      ->will($this->throwException(new InvalidArgumentException("api-key not set!")));
+      ->willThrowException(new InvalidArgumentException("api-key not set!"));
     // Call shortcode
     $result = EventsList::shortCode([]);
     $this->assertNotEmpty($result);
@@ -77,10 +76,11 @@ class EventsListShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->anything())
-      ->will($this->returnValue(json_decode('{"message":"no items found"}')));
+      ->willReturn(json_decode('{"message":"no items found"}'));
     // Translations
     $expectedContent = $this->expectTranslate("At this time no upcoming events are available.");
     // Call shortcode
@@ -98,11 +98,12 @@ class EventsListShortcodeTest extends YTP_TranslateTestCase
     // Mock API
     $api_mock = $this->initMock();
     $mock_result = [$this->createMockEvent()];
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       // Expect call using the defaults
-      ->with($this->identicalTo(array('env' => NULL, 'api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'theme' => 'light', 'grep' => NULL, 'ticketlink' => 'no',)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'theme' => 'light', 'grep' => NULL, 'ticketlink' => 'no',)))
+      ->willReturn($mock_result);
     // Translations
     $expectedType = $this->expectTranslate("Performance");
     $this->expectTranslate("F j, Y");
@@ -135,11 +136,12 @@ class EventsListShortcodeTest extends YTP_TranslateTestCase
     // Mock API
     $api_mock = $this->initMock();
     $mock_result = [$this->createMockEvent()];
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       // Expect call using different type, theme and ticketlink
-      ->with($this->identicalTo(array('env' => NULL, 'api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'performance', 'count' => 100, 'theme' => 'dark', 'grep' => NULL, 'ticketlink' => 'yes',)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'performance', 'count' => 100, 'theme' => 'dark', 'grep' => NULL, 'ticketlink' => 'yes',)))
+      ->willReturn($mock_result);
     // Translations
     $this->expectTranslate("Tickets");
     $this->expectTranslate("F j, Y");
@@ -161,7 +163,6 @@ class EventsListShortcodeTest extends YTP_TranslateTestCase
   function test_shortcode_set_all_att()
   {
     $input_att = array(
-      'env' => 'dev',
       'api-version' => 2,
       'organizer' => 16,
       'key' => 'an-api-key-for-16',
@@ -173,10 +174,11 @@ class EventsListShortcodeTest extends YTP_TranslateTestCase
     );
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->identicalTo($input_att))
-      ->will($this->returnValue([]));
+      ->willReturn([]);
     $this->expectTranslate("At this time no upcoming events are available.");
     // Call shortcode
     $result = EventsList::shortCode($input_att);

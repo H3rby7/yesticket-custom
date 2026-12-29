@@ -23,9 +23,7 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
     $_cache_property = new ReflectionProperty(EventsCards::class, "api");
     $_cache_property->setAccessible(true);
     $instance = EventsCards::getInstance();
-    $api_mock = $this->getMockBuilder(Api::class)
-      ->setMethods(['getEvents'])
-      ->getMock();
+    $api_mock = $this->createMock(Api::class);
     $_cache_property->setValue($instance, $api_mock);
     return $api_mock;
   }
@@ -59,7 +57,8 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->anything())
       ->will($this->throwException(new InvalidArgumentException("api-key not set!")));
@@ -77,10 +76,11 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->anything())
-      ->will($this->returnValue(json_decode('{"message":"no cards found"}')));
+      ->willReturn(json_decode('{"message":"no cards found"}'));
     // Translations
     $expectedContent = $this->expectTranslate("At this time no upcoming events are available.");
     // Call shortcode
@@ -98,11 +98,12 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
     // Mock API
     $api_mock = $this->initMock();
     $mock_result = [$this->createMockEvent()];
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       // Expect call using the defaults
-      ->with($this->identicalTo(array('env' => NULL, 'api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 9, 'theme' => 'light', 'grep' => NULL)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 9, 'theme' => 'light', 'grep' => NULL)))
+      ->willReturn($mock_result);
     // Call shortcode
     $result = EventsCards::shortCode([]);
     $this->assertNotEmpty($result);
@@ -113,7 +114,7 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
     $this->assertHtmlDoesNotHaveClass('ytp-dark', $asXML);
     // Check on our card.
     $card = $asXML->xpath("a[@href]")[0];
-    $this->assertNotEmpty($card, "Should contain an card.");
+    $this->assertNotEmpty($card, "Should contain a card.");
     $this->assertNotEmpty('ytp-event-card', $card->xpath("[@class='ytp-event-card']"));
     // General information
     $this->assertHtmlContainsText("Mar", $card, "Card should show the month");
@@ -128,11 +129,12 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
     // Mock API
     $api_mock = $this->initMock();
     $mock_result = [$this->createMockEvent()];
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       // Expect call using different type, theme and count
-      ->with($this->identicalTo(array('env' => NULL, 'api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'performance', 'count' => 16, 'theme' => 'dark', 'grep' => NULL)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'performance', 'count' => 16, 'theme' => 'dark', 'grep' => NULL)))
+      ->willReturn($mock_result);
     // Call shortcode
     $result = EventsCards::shortCode(array('type' => 'performance', 'theme' => 'dark', 'count' => 16,));
     $this->assertNotEmpty($result);
@@ -156,7 +158,6 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
   function test_shortcode_set_all_att()
   {
     $input_att = array(
-      'env' => 'dev',
       'api-version' => 2,
       'organizer' => 16,
       'key' => 'an-api-key-for-16',
@@ -167,10 +168,11 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
     );
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->identicalTo($input_att))
-      ->will($this->returnValue([]));
+      ->willReturn([]);
     $this->expectTranslate("At this time no upcoming events are available.");
     // Call shortcode
     $result = EventsCards::shortCode($input_att);

@@ -48,7 +48,6 @@ class Slides extends EventUsingShortcode
   {
     return \shortcode_atts(array(
       'type' => 'all',
-      'env' => 'prod',
       'count' => 100,
       'grep' => NULL,
       'teaser-length' => '250',

@@ -191,10 +191,6 @@ class ImageApi
   public function getYesTicketUrlOfImage($wp_request)
   {
     $event_id = $wp_request['event_id'];
-    $env_add = '';
-    if (!empty($wp_request['env']) && $wp_request['env'] == 'dev') {
-      $env_add = '/dev';
-    }
-    return "https://www.yesticket.org$env_add/picture.php?event=" . $event_id;
+    return "https://www.yesticket.org/picture.php?event=" . $event_id;
   }
 }

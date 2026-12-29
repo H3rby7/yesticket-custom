@@ -17,7 +17,7 @@ class EventUsingShortcodeTest extends WP_UnitTestCase
     }, 69);
     $this->impl = $this->getMockBuilder(EventUsingShortcode::class)
       ->disableOriginalConstructor()
-      ->setMethods(['render_contents', 'getInstance'])
+      ->onlyMethods(['render_contents', 'getInstance'])
       ->getMock();
   }
 

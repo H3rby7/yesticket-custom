@@ -68,7 +68,10 @@ class RestCache extends Cache
       }
       throw new RuntimeException($result->get_error_message(), $code);
     }
-    if (empty($result['body']) || $result['response']['code'] != 200) {
+    $status = $result['response']['code'];
+    $body = $result['body'];
+    if (empty($body) || $status != 200) {
+      \ytp_info(__FILE__, __LINE__, "Got status: '$status' with body: '$body'");
       throw new RuntimeException(__("The YesTicket service is currently unavailable. Please try again later.", "yesticket"));
     }
     return $result['body'];

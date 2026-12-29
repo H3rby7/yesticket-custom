@@ -39,9 +39,7 @@ class ImageApiTest extends WP_UnitTestCase
     $_cache_property = new ReflectionProperty(ImageApi::class, "cache");
     $_cache_property->setAccessible(true);
     $instance = ImageApi::getInstance();
-    $cache_mock = $this->getMockBuilder(ImageCache::class)
-      ->setMethods(['getFromCacheOrFresh'])
-      ->getMock();
+    $cache_mock = $this->createMock(ImageCache::class);
     $_cache_property->setValue($instance, $cache_mock);
     return $cache_mock;
   }
@@ -56,7 +54,8 @@ class ImageApiTest extends WP_UnitTestCase
     // Set up mock to return a png on 'image/png'
     $mock_result = new CachedImage();
     $cache_mock = $this->initMock();
-    $cache_mock->expects($this->once())
+    $cache_mock
+      ->expects($this->once())
       ->method('getFromCacheOrFresh')
       ->with(
         $expected_url,
@@ -64,36 +63,10 @@ class ImageApiTest extends WP_UnitTestCase
           return \is_callable($getFunction);
         })
       )
-      ->will($this->returnValue($mock_result));
+      ->willReturn($mock_result);
     // Call and assert
     $request = new WP_REST_Request();
     $request['event_id'] = 123;
-    $this->assertSame($mock_result, ImageApi::getInstance()->getEventImage($request));
-  }
-
-  /**
-   * @covers YesTicket\ImageApi
-   */
-  function test_cache_returns_cachedImage_dev()
-  {
-    // Define expected yesticket URL for image
-    $expected_url = "https://www.yesticket.org/dev/picture.php?event=123";
-    // Set up mock to return a png on 'image/png'
-    $mock_result = new CachedImage();
-    $cache_mock = $this->initMock();
-    $cache_mock->expects($this->once())
-      ->method('getFromCacheOrFresh')
-      ->with(
-        $expected_url,
-        $this->callback(function ($getFunction) {
-          return \is_callable($getFunction);
-        })
-      )
-      ->will($this->returnValue($mock_result));
-    // Call and assert
-    $request = new WP_REST_Request();
-    $request['event_id'] = 123;
-    $request['env'] = 'dev';
     $this->assertSame($mock_result, ImageApi::getInstance()->getEventImage($request));
   }
 
@@ -106,10 +79,11 @@ class ImageApiTest extends WP_UnitTestCase
     $get_url = "https://www.yesticket.org/picture.php?event=123";
     // Set up mock to throw an ImageException
     $cache_mock = $this->initMock();
-    $cache_mock->expects($this->once(0))
+    $cache_mock
+      ->expects($this->once(0))
       ->method('getFromCacheOrFresh')
       ->with($get_url)
-      ->will($this->returnValue(new WP_Error(503)));
+      ->willReturn(new WP_Error(503));
     $request = new WP_REST_Request();
     $request['event_id'] = 123;
     $result = ImageApi::getInstance()->getEventImage($request);
@@ -173,7 +147,8 @@ class ImageApiTest extends WP_UnitTestCase
     $expected_url = "https://www.yesticket.org/picture.php?event=$event_id";
     // Make our Mock validation run the passed function.
     $cache_mock = $this->initMock();
-    $cache_mock->expects($this->once())
+    $cache_mock
+      ->expects($this->once())
       ->method('getFromCacheOrFresh')
       ->with(
         $expected_url,
@@ -209,7 +184,7 @@ class ImageApiTest extends WP_UnitTestCase
           return true;
         })
       )
-      ->will($this->returnValue(new CachedImage()));
+      ->willReturn(new CachedImage());
     // Start test.
     $request = new WP_REST_Request();
     $request['event_id'] = $event_id;

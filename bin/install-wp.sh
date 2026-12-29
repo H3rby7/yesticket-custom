@@ -75,14 +75,14 @@ function createExampleShortCodePageEvents() {
 <h1>light theme</h1>
 <!-- /wp:paragraph -->
 <!-- wp:shortcode -->
-[yesticket_events env="dev" type="all" count="5" details="yes" theme="light"]
+[yesticket_events type="all" count="5" details="yes" theme="light"]
 <!-- /wp:shortcode -->
 
 <!-- wp:paragraph -->
 <h1>dark theme</h1>
 <!-- /wp:paragraph -->
 <!-- wp:shortcode -->
-[yesticket_events env="dev" type="all" count="5" details="yes" theme="dark"]
+[yesticket_events type="all" count="5" details="yes" theme="dark"]
 <!-- /wp:shortcode -->
 EOM
 )
@@ -98,7 +98,7 @@ function createExampleShortCodePageEventsList() {
   echo "Creating example page for [yesticket_events_list]" >&2
   local CONTENT=$(cat <<'EOM'
 <!-- wp:shortcode -->
-[yesticket_events_list env="dev" type="all" ticketlink="yes"]
+[yesticket_events_list type="all" ticketlink="yes"]
 <!-- /wp:shortcode -->
 EOM
 )
@@ -117,14 +117,14 @@ function createExampleShortCodePageEventsCards() {
 <h1>light theme</h1>
 <!-- /wp:paragraph -->
 <!-- wp:shortcode -->
-[yesticket_events_cards env="dev" type="all" details="no" count="6" theme="light"]
+[yesticket_events_cards type="all" details="no" count="6" theme="light"]
 <!-- /wp:shortcode -->
 
 <!-- wp:paragraph -->
 <h1>dark theme</h1>
 <!-- /wp:paragraph -->
 <!-- wp:shortcode -->
-[yesticket_events_cards env="dev" type="all" details="no" count="6" theme="dark"]
+[yesticket_events_cards type="all" details="no" count="6" theme="dark"]
 <!-- /wp:shortcode -->
 EOM
 )
@@ -144,14 +144,14 @@ function createExampleShortCodePageTestimonials() {
 <h1>design basic</h1>
 <!-- /wp:paragraph -->
 <!-- wp:shortcode -->
-[yesticket_testimonials env="dev" details="yes" count="10"]
+[yesticket_testimonials details="yes" count="10"]
 <!-- /wp:shortcode -->
 
 <!-- wp:paragraph -->
 <h1>design jump</h1>
 <!-- /wp:paragraph -->
 <!-- wp:shortcode -->
-[yesticket_testimonials env="dev" details="yes" count="10" design="jump"]
+[yesticket_testimonials details="yes" count="10" design="jump"]
 <!-- /wp:shortcode -->
 EOM
 )
@@ -167,7 +167,7 @@ function createExampleShortCodePageEventSlides() {
   echo "Creating example page for [yesticket_slides]" >&2
   local CONTENT=$(cat <<'EOM'
 <!-- wp:shortcode -->
-[yesticket_slides env="dev" ms-per-slide="30000" color-1="#ddd" color-2="#333" welcome-1="erste Zeile" welcome-2="zweite Zeile" welcome-3="drei (zeigt eine vier)" teaser-length="200" text-scale="120%"]
+[yesticket_slides ms-per-slide="30000" color-1="#ddd" color-2="#333" welcome-1="erste Zeile" welcome-2="zweite Zeile" welcome-3="drei (zeigt eine vier)" teaser-length="200" text-scale="120%"]
 <!-- /wp:shortcode -->
 EOM
 )

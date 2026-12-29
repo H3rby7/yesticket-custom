@@ -82,7 +82,7 @@ class SettingsTechnicalTest extends YTP_TranslateTestCase
   function test_feedback_clear_cache_no()
   {
     $cache_mock = $this->getMockBuilder(Cache::class)
-      ->setMethods(['clear', 'getInstance'])
+      ->onlyMethods(['clear', 'getInstance'])
       ->getMock();
     $cache_mock->expects($this->never())->method('clear');
 
@@ -96,7 +96,7 @@ class SettingsTechnicalTest extends YTP_TranslateTestCase
   function test_feedback_clear_cache_yes()
   {
     $cache_mock = $this->getMockBuilder(Cache::class)
-      ->setMethods(['clear', 'getInstance'])
+      ->onlyMethods(['clear', 'getInstance'])
       ->getMock();
     $cache_mock->expects($this->once())->method('clear');
 

@@ -223,29 +223,31 @@ abstract class YTP_TemplateTestCase extends YTP_TranslateTestCase
 {
   /**
    * Return the template for a template test.
-   * This only works if directory structure and the test's filename follow the correct pattern.
+   * This only works if directory structure follows the correct pattern.
    * 
-   * @param string __FILE__
+   * @param string __DIR__
+   * @param string fileName
    * @return string templatePath
    */
-  public function getTemplatePath($file)
+  public function getTemplatePath($dir, $fileName)
   {
-    return str_replace('-test.php', '.php', str_replace('tests', 'src', $file));
+    return path_join(str_replace('tests', 'src', $dir), $fileName);
   }
 
   /**
    * Get templated XML for a template test
-   * This only works if directory structure and the test's filename follow the correct pattern.
+   * This only works if directory structure follows the correct pattern.
    * 
-   * @param string __FILE__
+   * @param string __DIR__
+   * @param string fileName
    * @param array $variables passed via 'compact', to be used via 'extract'
    * @return SimpleXMLElement
    * 
    * @see https://www.w3schools.com/xml/xpath_syntax.asp to select XML node to run assertions.
    */
-  public function includeTemplate($file, $variables = array())
+  public function includeTemplate($dir, $fileName, $variables = array())
   {
-    $template_path = $this->getTemplatePath($file);
+    $template_path = $this->getTemplatePath($dir, $fileName);
     if (!is_readable($template_path)) {
       throw new \Error("Cannot read template file '$template_path'");
     }

@@ -46,7 +46,6 @@ class Testimonials extends Templater
   {
     \wp_enqueue_style('yesticket');
     $att = \shortcode_atts(array(
-      'env' => NULL,
       'api-version' => NULL,
       'organizer' => NULL,
       'key' => NULL,

@@ -73,9 +73,7 @@ class ImageEndpointTest extends WP_UnitTestCase
     $_cache_property = new ReflectionProperty(ImageEndpoint::class, "api");
     $_cache_property->setAccessible(true);
     $instance = ImageEndpoint::getInstance();
-    $cache_mock = $this->getMockBuilder(ImageApi::class)
-      ->setMethods(['getEventImage'])
-      ->getMock();
+    $cache_mock = $this->createMock(ImageApi::class);
     $_cache_property->setValue($instance, $cache_mock);
     return $cache_mock;
   }
@@ -88,10 +86,11 @@ class ImageEndpointTest extends WP_UnitTestCase
     $mock_result = getCachedImage('image/jpeg', '\imagejpeg');
     $cache_mock = $this->initMock();
     $request = new WP_REST_Request('GET', '/yesticket/v1/picture/123');
-    $cache_mock->expects($this->once())
+    $cache_mock
+      ->expects($this->once())
       ->method('getEventImage')
       ->with($request)
-      ->will($this->returnValue($mock_result));
+      ->willReturn($mock_result);
     \ob_start();
     $response = @$this->server->dispatch($request);
     $output = \ob_end_clean();
@@ -109,10 +108,11 @@ class ImageEndpointTest extends WP_UnitTestCase
   {
     $cache_mock = $this->initMock();
     $request = new WP_REST_Request('GET', '/yesticket/v1/picture/123');
-    $cache_mock->expects($this->once())
+    $cache_mock
+      ->expects($this->once())
       ->method('getEventImage')
       ->with($request)
-      ->will($this->returnValue(new WP_Error(503, null, 'https://mock.response')));
+      ->willReturn(new WP_Error(503, null, 'https://mock.response'));
     \ob_start();
     $response = @$this->server->dispatch($request);
     \ob_end_clean();

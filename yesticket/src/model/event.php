@@ -2,9 +2,7 @@
 
 namespace YesTicket\Model;
 
-include_once("environment_aware_class.php");
-
-class Event extends EnvironmentAware
+class Event
 {
 
   /**
@@ -228,10 +226,6 @@ class Event extends EnvironmentAware
 
   private function pictureUrlFromId($id)
   {
-    $env_add = '';
-    if ($this->isDevEnvironment()) {
-      $env_add = '?env=dev';
-    }
-    return \get_site_url(null, "wp-json/yesticket/v1/picture/${id}${env_add}");
+    return \get_site_url(null, "wp-json/yesticket/v1/picture/${id}");
   }
 }

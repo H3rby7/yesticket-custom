@@ -216,11 +216,6 @@ class Api
     $apiCall = $this->buildUrl($att, "events");
     $json = $this->cache->getFromCacheOrFresh($apiCall);
     $event_list = \array_map('\Yesticket\Model\Event::fromStdClass', \json_decode($json, false));
-    if ($this->isDevEnv($att)) {
-      $event_list = \array_map(function($event) {
-        return $event->setYesticketEnvironment('dev');
-      }, $event_list);
-    }
     return $event_list;
   }
 
@@ -271,21 +266,14 @@ class Api
    */
   private function buildUrl($att, $type)
   {
-    // Check to add 'env' path to API call
-    $env_add = $this->isDevEnv($att) ? "/dev" : "";
-
     $api_endpoint = $this->getApiEndpoint($att, $type);
 
     // Build endpoint url
-    $get_url = "https://www.yesticket.org$env_add/api/$api_endpoint";
+    $get_url = "https://www.yesticket.org/api/$api_endpoint";
 
     // Add query parameters
     $get_url .= $this->buildQueryParams($att);
     return $get_url;
-  }
-
-  private function isDevEnv($att) {
-    return !empty($att["env"]) && $att["env"] == 'dev';
   }
 
   /**

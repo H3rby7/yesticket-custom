@@ -23,9 +23,7 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
     $_cache_property = new ReflectionProperty(Testimonials::class, "api");
     $_cache_property->setAccessible(true);
     $instance = Testimonials::getInstance();
-    $api_mock = $this->getMockBuilder(Api::class)
-      ->setMethods(['getTestimonials'])
-      ->getMock();
+    $api_mock = $this->createMock(Api::class);
     $_cache_property->setValue($instance, $api_mock);
     return $api_mock;
   }
@@ -77,10 +75,11 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getTestimonials')
       ->with($this->anything())
-      ->will($this->returnValue(json_decode('{"message":"no items found"}')));
+      ->willReturn(json_decode('{"message":"no items found"}'));
     // Translations
     $expectedContent = $this->expectTranslate("At this time no audience feedback is present.");
     // Call shortcode
@@ -98,11 +97,12 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
     // Mock API
     $api_mock = $this->initMock();
     $mock_result = [$this->createMockTestimonial()];
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getTestimonials')
       // Expect call using the defaults
-      ->with($this->identicalTo(array('env' => NULL, 'api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'design' => 'basic', 'details' => 'no',)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'design' => 'basic', 'details' => 'no',)))
+      ->willReturn($mock_result);
     // Translations
     $this->expectTranslate("F j, Y");
     $this->expectTranslate('%1$s on %2$s.');
@@ -129,11 +129,12 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
     // Mock API
     $api_mock = $this->initMock();
     $mock_result = [$this->createMockTestimonial()];
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getTestimonials')
       // Expect call using different design and details
-      ->with($this->identicalTo(array('env' => NULL, 'api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'design' => 'jump', 'details' => 'yes',)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'design' => 'jump', 'details' => 'yes',)))
+      ->willReturn($mock_result);
     // Translations
     $this->expectTranslate("F j, Y");
     $this->expectTranslate('%1$s on %2$s about \'%3$s\'.');
@@ -157,7 +158,6 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
   function test_shortcode_set_all_att()
   {
     $input_att = array(
-      'env' => 'dev',
       'api-version' => 2,
       'organizer' => 16,
       'key' => 'an-api-key-for-16',
@@ -168,10 +168,11 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
     );
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getTestimonials')
       ->with($this->identicalTo($input_att))
-      ->will($this->returnValue([]));
+      ->willReturn([]);
     $this->expectTranslate("At this time no audience feedback is present.");
     // Call shortcode
     $result = Testimonials::shortCode($input_att);
@@ -182,10 +183,11 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getTestimonials')
       ->with($this->anything())
-      ->will($this->returnValue([]));
+      ->willReturn([]);
     $this->expectTranslate("At this time no audience feedback is present.");
     // Call shortcode
     $result = Testimonials::shortCode(array('design' => 'invalid-design'));
