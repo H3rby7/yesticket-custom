@@ -35,6 +35,9 @@ And adjust the new `.env` file to your configuration.
 
     docker-compose run --rm wpcli install-wp.sh
 
+    # If things fail, debug with:
+    docker-compose run --rm wpcli bash -x install-wp.sh
+
 ## Stop DEV ENV
 
     docker-compose down --volumes
