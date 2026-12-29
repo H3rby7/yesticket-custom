@@ -199,8 +199,8 @@ class EventsListShortcodeTest extends YTP_TranslateTestCase
     $e->event_type = $event_type;
     $e->location_name = "My amazing stage $event_id";
     $e->location_city = "Paradise City $event_id";
-    $e->event_datetime = "${event_id}-03-20 20:00:00";
-    $e->yesticket_booking_url = "https://link-to-my-tickets/event-${event_id}";
+    $e->event_datetime = "{$event_id}-03-20 20:00:00";
+    $e->yesticket_booking_url = "https://link-to-my-tickets/event-{$event_id}";
     return $e;
   }
 }

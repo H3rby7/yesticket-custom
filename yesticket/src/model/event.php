@@ -226,6 +226,6 @@ class Event
 
   private function pictureUrlFromId($id)
   {
-    return \get_site_url(null, "wp-json/yesticket/v1/picture/${id}");
+    return \get_site_url(null, "wp-json/yesticket/v1/picture/{$id}");
   }
 }

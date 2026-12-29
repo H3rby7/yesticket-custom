@@ -137,7 +137,7 @@ abstract class YTP_HtmlTestCase extends WP_UnitTestCase
    * @param string $msg in case of failure
    */
   function assertHtmlHasClass($expected_class, $xml, $msg = null) {
-    $this->assertStringContainsString($expected_class, $xml->attributes()['class'], isset($msg) ? $msg : "Expected element to have class '${expected_class}'.");
+    $this->assertStringContainsString($expected_class, $xml->attributes()['class'], isset($msg) ? $msg : "Expected element to have class '{$expected_class}'.");
   }
 
   /**
@@ -148,7 +148,7 @@ abstract class YTP_HtmlTestCase extends WP_UnitTestCase
    * @param string $msg in case of failure
    */
   function assertHtmlDoesNotHaveClass($undesired_class, $xml, $msg = null) {
-    $this->assertStringNotContainsString($undesired_class, $xml->attributes()['class'], isset($msg) ? $msg : "Expected element to NOT have class '${undesired_class}'.");
+    $this->assertStringNotContainsString($undesired_class, $xml->attributes()['class'], isset($msg) ? $msg : "Expected element to NOT have class '{$undesired_class}'.");
   }
 
   /**
@@ -159,7 +159,7 @@ abstract class YTP_HtmlTestCase extends WP_UnitTestCase
    * @param string $msg in case of failure
    */
   function assertHtmlContainsText($expected_text, $xml, $msg = null) {
-    $this->assertStringContainsString($expected_text, $xml->asXML(), isset($msg) ? $msg : "Expected element to contain text '${expected_text}'.");
+    $this->assertStringContainsString($expected_text, $xml->asXML(), isset($msg) ? $msg : "Expected element to contain text '{$expected_text}'.");
   }
 
   /**
@@ -170,7 +170,7 @@ abstract class YTP_HtmlTestCase extends WP_UnitTestCase
    * @param string $msg in case of failure
    */
   function assertHtmlDoesNotContainText($undesired, $xml, $msg = null) {
-    $this->assertStringNotContainsString($undesired, $xml->asXML(), isset($msg) ? $msg : "Expected element to NOT contain text '${undesired}'.");
+    $this->assertStringNotContainsString($undesired, $xml->asXML(), isset($msg) ? $msg : "Expected element to NOT contain text '{$undesired}'.");
   }
 }
 
