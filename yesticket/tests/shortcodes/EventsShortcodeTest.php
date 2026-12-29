@@ -103,7 +103,6 @@ class EventsShortcodeTest extends YTP_TranslateTestCase
       ->expects($this->once())
       ->method('getEvents')
       // Expect call using the defaults
-      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'theme' => 'light', 'grep' => NULL, 'details' => 'no',)))
       ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'theme' => 'light', 'grep' => NULL, 'weekday' => 'no', 'details' => 'no', 'picture' => 'no',)))
       ->willReturn($mock_result);
     // Translations

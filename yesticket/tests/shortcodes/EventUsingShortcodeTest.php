@@ -149,7 +149,7 @@ class EventUsingShortcodeTest extends WP_UnitTestCase
   function test_weekday()
   {
     $expected = array(
-      \YesTicket\Events::class => 'Fri, March 12, 2027 at 8:00 PM',
+      \YesTicket\Events::class => 'Friday, March 12, 2027 at 8:00 PM',
       \YesTicket\EventsList::class => 'Fri, March 12, 2027',
       \YesTicket\EventsCards::class => '<span class="ytp-event-card-weekday">Fri</span>',
       \YesTicket\Slides::class => 'Fri, March 12, 2027 at 8:00 PM',
@@ -178,6 +178,6 @@ class EventUsingShortcodeTest extends WP_UnitTestCase
     $att = \shortcode_parse_atts('details="yes" <code>picture="yes"</code> <span style="color: red">weekday="yes"</span>');
     $output = $this->getOutput(\YesTicket\Events::class, $att);
     $this->assertStringContainsString('ytp-event-picture', $output);
-    $this->assertStringContainsString('Fri, March 12, 2027', $output);
+    $this->assertStringContainsString('Friday, March 12, 2027', $output);
   }
 }

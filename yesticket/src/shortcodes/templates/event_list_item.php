@@ -1,6 +1,6 @@
 <li class='ytp-event-list-row'>
   <ul>
-    <li class='ytp-event-list-date'><?php echo \ytp_render_date($item->event_datetime, $att["weekday"] == "yes"); ?></li>
+    <li class='ytp-event-list-date'><?php echo \ytp_render_date($item->event_datetime, $att["weekday"] == "yes" ? "D" : ""); ?></li>
     <li class='ytp-event-list-time'><?php echo \ytp_render_time($item->event_datetime); ?></li>
     <?php if ($att["type"] == "all") { ?>
       <li class='ytp-event-list-type'><?php $this->render_eventType($item->event_type) ?></li>

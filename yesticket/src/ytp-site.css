@@ -186,8 +186,41 @@
 	align-self: flex-start;
 	border-radius: 4px;
 }
-.ytp-event-picture + .ytp-event-info {
+.ytp-event-content {
+	/* Texts and button next to the picture */
+	flex: 99999 1 16em;
 	min-width: 16em;
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 2em;
+	row-gap: 0.5em;
+}
+.ytp-event-content .ytp-event-info {
+	min-width: 16em;
+}
+.ytp-event-content .ytp-event-details {
+	flex: 0 0 100%;
+	min-width: 0;
+	margin-top: -0.5em;
+}
+@media only screen and (min-width: 600px) {
+	.ytp-event-picture {
+		flex-basis: 11em;
+	}
+	.ytp-event-content {
+		column-gap: 1em;
+	}
+	.ytp-event-content .ytp-event-info {
+		min-width: 14em;
+	}
+	.ytp-event-content .ytp-event-ticket {
+		/* If there is not enough space, the button moves below the texts */
+		flex: 0 0 auto;
+	}
+	.ytp-event-content .ytp-event-details {
+		/* Below the button, so the details can use the full width */
+		order: 1;
+	}
 }
 .ytp-event-ticket {
 	flex: 1 0 auto;

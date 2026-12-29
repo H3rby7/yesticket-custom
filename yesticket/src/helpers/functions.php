@@ -90,30 +90,30 @@ function ytp_to_local_datetime($datetimestring)
  * Print date and time in localized format
  * 
  * @param string $datetimestring
- * @param boolean $with_weekday
+ * @param string $weekday_format 'D' for the short, 'l' for the full name, empty for none
  */
-function ytp_render_date_and_time($datetimestring, $with_weekday = false)
+function ytp_render_date_and_time($datetimestring, $weekday_format = '')
 {
   $date = \ytp_to_local_datetime($datetimestring);
   /* translators: date format when using date and time, see http://php.net/date */
   $format = __("F j, Y \a\\t g:i A", "yesticket");
-  echo \wp_date(($with_weekday ? 'D, ' : '') . $format, $date->getTimestamp());
+  echo \wp_date(($weekday_format ? "$weekday_format, " : '') . $format, $date->getTimestamp());
 }
 
 /**
  * Render date in localized format
  * 
  * @param string $datetimestring
- * @param boolean $with_weekday
+ * @param string $weekday_format 'D' for the short, 'l' for the full name, empty for none
  * 
  * @return string
  */
-function ytp_render_date($datetimestring, $with_weekday = false)
+function ytp_render_date($datetimestring, $weekday_format = '')
 {
   $date = \ytp_to_local_datetime($datetimestring);
   /* translators: date format when using only the date, see http://php.net/date */
   $format = __("F j, Y", "yesticket");
-  return \wp_date(($with_weekday ? 'D, ' : '') . $format, $date->getTimestamp());
+  return \wp_date(($weekday_format ? "$weekday_format, " : '') . $format, $date->getTimestamp());
 }
 
 /**

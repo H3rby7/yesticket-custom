@@ -256,10 +256,10 @@ class HelperFunctionsTest extends WP_UnitTestCase
    */
   function test_dates_with_weekday()
   {
-    $this->assertSame('Tue, February 1, 2022', \ytp_render_date('2022-02-01 20:00:00', true));
+    $this->assertSame('Tue, February 1, 2022', \ytp_render_date('2022-02-01 20:00:00', 'D'));
     \ob_start();
-    \ytp_render_date_and_time('2022-02-01 20:00:00', true);
-    $this->assertSame('Tue, February 1, 2022 at 8:00 PM', \ob_get_clean());
+    \ytp_render_date_and_time('2022-02-01 20:00:00', 'l');
+    $this->assertSame('Tuesday, February 1, 2022 at 8:00 PM', \ob_get_clean());
   }
 
   /**

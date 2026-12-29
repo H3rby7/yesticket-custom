@@ -83,7 +83,7 @@ class ImageEndpointTest extends WP_UnitTestCase
     $_cache_property = new ReflectionProperty(ImageEndpoint::class, "api");
     if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     $instance = ImageEndpoint::getInstance();
-    $cache_mock = $this->createMock(ImageApi::class);
+    $cache_mock = $this->createPartialMock(ImageApi::class, ['getEventImage']);
     $_cache_property->setValue($instance, $cache_mock);
     if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     return $cache_mock;

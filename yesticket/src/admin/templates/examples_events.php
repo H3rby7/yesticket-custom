@@ -16,7 +16,7 @@
 <p class="ml-3">
   <?php _e("If an event has no picture, the picture of the organizer or a placeholder is shown.", "yesticket"); ?></p>
 <?php
-$this->render_template('shortcode_options_weekday');
+$this->render_template('shortcode_options_weekday', array("weekday_format" => "l"));
 $this->render_template('shortcode_options_type', array("type" => "events"));
 $this->render_template('shortcode_options_count');
 $this->render_template('shortcode_options_grep');

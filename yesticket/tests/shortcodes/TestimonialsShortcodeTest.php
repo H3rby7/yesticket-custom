@@ -102,7 +102,6 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
       ->expects($this->once())
       ->method('getTestimonials')
       // Expect call using the defaults
-      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'design' => 'basic', 'details' => 'no',)))
       ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'grep' => NULL, 'days' => NULL, 'design' => 'basic', 'details' => 'no',)))
       ->willReturn($mock_result);
     // Translations
@@ -135,7 +134,6 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
       ->expects($this->once())
       ->method('getTestimonials')
       // Expect call using different design and details
-      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'design' => 'jump', 'details' => 'yes',)))
       ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'grep' => NULL, 'days' => NULL, 'design' => 'jump', 'details' => 'yes',)))
       ->willReturn($mock_result);
     // Translations

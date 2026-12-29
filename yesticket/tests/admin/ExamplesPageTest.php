@@ -16,6 +16,8 @@ class ExamplesPageTest extends WP_UnitTestCase
     foreach (array('', 'cards', 'list', 'slides') as $tab) {
       $this->assertStringContainsString('weekday="yes"', $this->getTab($tab), "Tab '$tab'");
     }
+    $this->assertStringContainsString('Friday, March 12, 2027', $this->getTab(''));
+    $this->assertStringContainsString('Fri, March 12, 2027', $this->getTab('list'));
     $this->assertStringContainsString('picture="yes"', $this->getTab(''));
     $this->assertStringContainsString('grep="', $this->getTab('testimonials'));
     $this->assertStringContainsString('days="', $this->getTab('testimonials'));
