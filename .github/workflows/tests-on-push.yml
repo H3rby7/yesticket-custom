@@ -1,6 +1,5 @@
 name: Test on Push
 env:
-  WP_TESTS_DIR: ${{ github.workspace }}/tmp/wordpress-tests-lib
   XDEBUG_MODE: coverage
 run-name: testing '${{ github.ref }}'
 on: [push]
@@ -212,7 +211,7 @@ jobs:
       fail-fast: true
     steps:
       - name: Check out repository code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
       - name: Setup PHP, with composer and extensions
         uses: shivammathur/setup-php@v2
         with:
@@ -239,15 +238,18 @@ jobs:
           composer update -n
           composer dump-autoload
           ls -al `composer config vendor-dir --absolute`
+      - name: Set up WordPress and WordPress Test Library
+        uses: sjinks/setup-wordpress-test-library@v3
+        with:
+          version: ${{ matrix.version_wordpress }}
+          dir: ${{ github.workspace }}/tmp
       - name: Prepare WP Test-lib files
         env:
           VERSION_WP: ${{ matrix.version_wordpress }}
+          WP_TEST_LIB_DIR: ${{ github.workspace }}/tmp/wordpress-test-library # in line with 'sjinks/setup-wordpress-test-library'
         run: |
           DB_HOST=127.0.0.1:${{ job.services.mariadb.ports[3306] }}
           echo -n Will connect to DB at $DB_HOST
-          mkdir -p $WP_TESTS_DIR
-          svn co --quiet https://develop.svn.wordpress.org/tags/$VERSION_WP/tests/phpunit/includes/ $WP_TESTS_DIR/includes
-          svn co --quiet https://develop.svn.wordpress.org/tags/$VERSION_WP/tests/phpunit/data/ $WP_TESTS_DIR/data
           cp ${{ github.workspace }}/config/wp-tests-config.php $WP_TESTS_DIR/wp-tests-config.php
           sed -i "s/mariadb_phpunit/$DB_HOST/" $WP_TESTS_DIR/wp-tests-config.php
       - name: Prepare phpunit.xml

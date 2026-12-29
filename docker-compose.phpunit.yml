@@ -25,7 +25,7 @@ services:
         condition: service_healthy
     volumes:
       - "./:/app"
-      - "./config/wp-tests-config.php:/tmp/wordpress-tests-lib/wp-tests-config.php"
+      - "./config/wp-tests-config.php:/tmp/wordpress-test-library/wp-tests-config.php"
       - "testsuite:/tmp"
 # Changing the DB-Container name or env requires adaption in the phpunit.dockerfile!
   mariadb_phpunit:

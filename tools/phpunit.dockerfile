@@ -38,10 +38,10 @@ RUN composer config --global vendor-dir /tmp/vendor && \
     composer update -n -W
 
 # START Test-Lib Setup
-RUN mkdir -p /tmp/wordpress-tests-lib
+RUN mkdir -p /tmp/wordpress-test-library
 RUN NO_TRAILING_ZERO=$(echo -n $VERSION_WP | sed -E 's/(.*)(\.0)$/\1/') && \
-    svn co --quiet https://develop.svn.wordpress.org/tags/$NO_TRAILING_ZERO/tests/phpunit/includes/ /tmp/wordpress-tests-lib/includes && \
-    svn co --quiet https://develop.svn.wordpress.org/tags/$NO_TRAILING_ZERO/tests/phpunit/data/ /tmp/wordpress-tests-lib/data
+    svn co --quiet https://develop.svn.wordpress.org/tags/$NO_TRAILING_ZERO/tests/phpunit/includes/ /tmp/wordpress-test-library/includes && \
+    svn co --quiet https://develop.svn.wordpress.org/tags/$NO_TRAILING_ZERO/tests/phpunit/data/ /tmp/wordpress-test-library/data
 
 ENTRYPOINT []
 

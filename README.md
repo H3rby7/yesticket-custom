@@ -100,6 +100,8 @@ If it still fails try:
     docker-compose -f docker-compose.phpunit.yml up -d
     docker-compose -f docker-compose.phpunit.yml run --rm wordpress_phpunit phpunit --debug [...args]
 
+    docker-compose -f docker-compose.phpunit.yml run --rm -it wordpress_phpunit bash
+
 ### Stop automated Test Container
 
 This clears the whole testing setup.
