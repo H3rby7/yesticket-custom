@@ -61,6 +61,16 @@ class Api
   );
 
   /**
+   * Get the earliest API version
+   *
+   * @return number the earliest version, derived from $apiEndpoints
+   */
+  private function getEarliestApiVersion()
+  {
+    return \min(\array_keys($this->apiEndpoints));
+  }
+
+  /**
    * Get the latest API version
    * 
    * @return number the latest version, derived from $apiEndpoints
@@ -157,8 +167,9 @@ class Api
       if (!\array_key_exists($att["api-version"], $this->apiEndpoints)) {
         throw new InvalidArgumentException(
           \sprintf(
-            /* translators: Error message, if the shortcode uses an invalid api-version - %1$s is replaced with the highest possible version */
-            __('The hidden field "api-version" must be an int bigger or equal to 1 and smaller or equal to %1$s.', "yesticket"),
+            /* translators: Error message, if the shortcode uses an invalid api-version - %1$s is replaced with the smallest, %2$s with the highest possible version */
+            __('The hidden field "api-version" must be an int bigger or equal to %1$s and smaller or equal to %2$s.', "yesticket"),
+            $this->getEarliestApiVersion(),
             $this->getLatestApiVersion()
           )
         );

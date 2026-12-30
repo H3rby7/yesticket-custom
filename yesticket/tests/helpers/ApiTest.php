@@ -234,20 +234,20 @@ class ApiTest extends WP_UnitTestCase
       array('organizer_id' => '1', 'api_key' => 'key1'),
       array('api-version' => 'a string'),
       InvalidArgumentException::class,
-      '"api-version" must be an int bigger or equal to 1 and smaller or equal to'
+      '"api-version" must be an int'
     );
   }
 
   /**
    * @covers YesTicket\Api
    */
-  function test_getEventsApiVersionLowerThan1_expectThrows()
+  function test_getEventsApiVersionLowerThan2_expectThrows()
   {
     $this->run_events_forThrows(
       array('organizer_id' => '1', 'api_key' => 'key1'),
-      array('api-version' => 0),
+      array('api-version' => 1),
       InvalidArgumentException::class,
-      '"api-version" must be an int bigger or equal to 1 and smaller or equal to'
+      'bigger or equal to 2'
     );
   }
 
@@ -260,7 +260,7 @@ class ApiTest extends WP_UnitTestCase
       array('organizer_id' => '1', 'api_key' => 'key1'),
       array('api-version' => '3'),
       InvalidArgumentException::class,
-      '"api-version" must be an int bigger or equal to 1 and smaller or equal to'
+      'smaller or equal to 2'
     );
   }
 
@@ -312,20 +312,20 @@ class ApiTest extends WP_UnitTestCase
       array('organizer_id' => '1', 'api_key' => 'key1'),
       array('api-version' => 'a string'),
       InvalidArgumentException::class,
-      '"api-version" must be an int bigger or equal to 1 and smaller or equal to'
+      '"api-version" must be an int'
     );
   }
 
   /**
    * @covers YesTicket\Api
    */
-  function test_getTestimonialsApiVersionLowerThan1_expectThrows()
+  function test_getTestimonialsApiVersionLowerThan2_expectThrows()
   {
     $this->run_testimonials_forThrows(
       array('organizer_id' => '1', 'api_key' => 'key1'),
-      array('api-version' => 0),
+      array('api-version' => 1),
       InvalidArgumentException::class,
-      '"api-version" must be an int bigger or equal to 1 and smaller or equal to'
+      'bigger or equal to 2'
     );
   }
 
@@ -338,7 +338,7 @@ class ApiTest extends WP_UnitTestCase
       array('organizer_id' => '1', 'api_key' => 'key1'),
       array('api-version' => '3'),
       InvalidArgumentException::class,
-      '"api-version" must be an int bigger or equal to 1 and smaller or equal to'
+      'smaller or equal to 2'
     );
   }
 }

@@ -6,17 +6,17 @@ msgstr ""
 "Language: \n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2023-03-19 16:00+0000\n"
+"POT-Creation-Date: 2026-12-30 14:11+0000\n"
 "X-Generator: Loco https://localise.biz/"
 
 #. Used when producing the testimonial source - %1$s is replaced with the author; %2$s is replaced with the date; %3$s is replaced with the event_name
-#: src/shortcodes/yesticket_testimonials.php:159
+#: src/shortcodes/yesticket_testimonials.php:175
 #, php-format
 msgid "%1$s on %2$s about '%3$s'."
 msgstr ""
 
 #. Used when producing the testimonial source - %1$s is replaced with the author; %2$s is replaced with the date; %3$s is replaced with the event_name
-#: src/shortcodes/yesticket_testimonials.php:152
+#: src/shortcodes/yesticket_testimonials.php:168
 #, php-format
 msgid "%1$s on %2$s."
 msgstr ""
@@ -56,12 +56,12 @@ msgid ""
 msgstr ""
 
 #. When no audience feedback can be found.
-#: src/helpers/functions.php:80
+#: src/shortcodes/yesticket_testimonials.php:133
 msgid "At this time no audience feedback is present."
 msgstr ""
 
 #. When no upcoming events can be found.
-#: src/helpers/functions.php:71
+#: src/shortcodes/event_using_shortcode.php:122
 msgid "At this time no upcoming events are available."
 msgstr ""
 
@@ -84,7 +84,7 @@ msgstr ""
 msgid "Buttons will be in a light grey and match lighter backgrounds"
 msgstr ""
 
-#: src/admin/settings_technical.php:54
+#: src/admin/settings_technical.php:85
 msgid "Cache time in minutes"
 msgstr ""
 
@@ -93,7 +93,7 @@ msgstr ""
 msgid "Cards"
 msgstr ""
 
-#: src/admin/settings_technical.php:102
+#: src/admin/settings_technical.php:133
 msgid "Change these settings at your own risk."
 msgstr ""
 
@@ -121,7 +121,7 @@ msgid "Count"
 msgstr ""
 
 #. Success Message after clearing cache
-#: src/admin/settings_technical.php:115
+#: src/admin/settings_technical.php:146
 msgid "Deleted the cache."
 msgstr ""
 
@@ -145,17 +145,17 @@ msgid "Everything, mixed"
 msgstr ""
 
 #. date format when using only the date, see http://php.net/date
-#: src/helpers/functions.php:143
+#: src/helpers/functions.php:100
 msgid "F j, Y"
 msgstr ""
 
 #. date format when using date and time, see http://php.net/date
-#: src/helpers/functions.php:128
+#: src/helpers/functions.php:85
 msgid "F j, Y \\a\\t g:i A"
 msgstr ""
 
 #. Event Type 'Festival'
-#: src/helpers/functions.php:102
+#: src/shortcodes/event_using_shortcode.php:144
 msgid "Festival"
 msgstr ""
 
@@ -164,7 +164,7 @@ msgid "Filter"
 msgstr ""
 
 #. time format when using only the time, see http://php.net/date
-#: src/helpers/functions.php:158
+#: src/helpers/functions.php:115
 msgid "g:i A"
 msgstr ""
 
@@ -198,7 +198,7 @@ msgstr ""
 msgid "If your changes in YesTicket are not reflected fast enough, try to: "
 msgstr ""
 
-#: src/shortcodes/yesticket_slides.php:57
+#: src/shortcodes/yesticket_slides.php:59
 #: src/admin/templates/examples_slides.php:23
 msgid "improv theatre show"
 msgstr ""
@@ -260,17 +260,17 @@ msgid "Options for testimonial shortcodes"
 msgstr ""
 
 #. Event Type 'Performance'
-#: src/helpers/functions.php:94
+#: src/shortcodes/event_using_shortcode.php:136
 msgid "Performance"
 msgstr ""
 
 #. Error message, if the plugin is not properly configured
-#: src/helpers/api.php:123
+#: src/helpers/api.php:127
 msgid "Please configure your 'key' in the plugin settings."
 msgstr ""
 
 #. Error message, if the plugin is not properly configured
-#: src/helpers/api.php:106
+#: src/helpers/api.php:110
 msgid "Please configure your 'organizer-id' in the plugin settings."
 msgstr ""
 
@@ -282,7 +282,7 @@ msgid ""
 msgstr ""
 
 #. Error message, if the shortcode uses wrong/invalid types
-#: src/helpers/api.php:147
+#: src/helpers/api.php:151
 msgid ""
 "Please provide a valid 'type'. If you omit the attribute it will default to "
 "'all'. Possible options are 'all', 'performance', 'workshop' and 'festival'."
@@ -358,7 +358,7 @@ msgstr ""
 msgid "Technical"
 msgstr ""
 
-#: src/admin/settings_technical.php:48
+#: src/admin/settings_technical.php:79
 msgid "Technical Settings"
 msgstr ""
 
@@ -371,12 +371,12 @@ msgstr ""
 msgid "Text-Scale"
 msgstr ""
 
-#. Error message, if the shortcode uses an invalid api-version - %1$s is replaced with the highest possible version
-#: src/helpers/api.php:167
+#. Error message, if the shortcode uses an invalid api-version - %1$s is replaced with the smallest, %2$s with the highest possible version
+#: src/helpers/api.php:171
 #, php-format
 msgid ""
-"The hidden field \"api-version\" must be an int bigger or equal to 1 and "
-"smaller or equal to %1$s."
+"The hidden field \"api-version\" must be an int bigger or equal to %1$s and "
+"smaller or equal to %2$s."
 msgstr ""
 
 #. Explanation of using the shortcode option 'design="basic"' for testimonials
@@ -389,7 +389,7 @@ msgstr ""
 msgid "the testimonials are aligned left/right in turns."
 msgstr ""
 
-#: src/helpers/rest_cache.php:72
+#: src/helpers/rest_cache.php:75
 msgid "The YesTicket service is currently unavailable. Please try again later."
 msgstr ""
 
@@ -472,12 +472,12 @@ msgstr ""
 msgid "Welcome Slide"
 msgstr ""
 
-#: src/shortcodes/yesticket_slides.php:56
+#: src/shortcodes/yesticket_slides.php:58
 #: src/admin/templates/examples_slides.php:22
 msgid "welcome to our"
 msgstr ""
 
-#: src/shortcodes/yesticket_slides.php:58
+#: src/shortcodes/yesticket_slides.php:60
 #: src/admin/templates/examples_slides.php:24
 msgid "where everything is made up"
 msgstr ""
@@ -508,7 +508,7 @@ msgid "will show the link to your yesticket.org event."
 msgstr ""
 
 #. Event Type 'Workshop'
-#: src/helpers/functions.php:98
+#: src/shortcodes/event_using_shortcode.php:140
 msgid "Workshop"
 msgstr ""
 
@@ -530,7 +530,7 @@ msgstr ""
 msgid "YesTicket Plugin Shortcodes"
 msgstr ""
 
-#: src/admin/settings_page.php:59
+#: src/admin/settings_page.php:63
 msgid "Yesticket Settings"
 msgstr ""
 
