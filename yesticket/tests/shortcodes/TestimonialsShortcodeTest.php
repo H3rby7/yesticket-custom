@@ -199,6 +199,26 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
   }
 
   /**
+   * The name of the author is entered by visitors and must not be able to add markup
+   */
+  function test_shortcode_escapes_output()
+  {
+    $formats = array('no' => '%1$s on %2$s.', 'yes' => '%1$s on %2$s about \'%3$s\'.');
+    foreach ($formats as $details => $format) {
+      $this->expectTranslate("F j, Y");
+      $this->expectTranslate($format);
+      $testimonial = $this->createMockTestimonial();
+      $testimonial->source = "<b>author</b>";
+      $testimonial->text = "<b>text</b>";
+      $testimonial->event_name = "<b>event</b>";
+      $this->initMock()->method('getTestimonials')->will($this->returnValue([$testimonial]));
+      $result = Testimonials::shortCode(array('details' => $details));
+      $this->assertStringNotContainsString('<b>', $result);
+      $this->assertStringContainsString('&lt;b&gt;author&lt;/b&gt;', $result);
+    }
+  }
+
+  /**
    * @param int $event_id (between 1000 and 9999!)
    */
   function createMockTestimonial($event_id = 2161)

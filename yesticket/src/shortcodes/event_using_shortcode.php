@@ -94,7 +94,7 @@ abstract class EventUsingShortcode extends Templater
       }
       //$content .= "<p>Wir nutzen das Ticketsystem von <a href='https://www.yesticket.org' target='_blank'>YesTicket.org</a></p>";
     } catch (Exception $e) {
-      $content .= $e->getMessage();
+      $content .= \esc_html($e->getMessage());
     }
     $content .= "</div>\n";
     return $content;
@@ -143,7 +143,7 @@ abstract class EventUsingShortcode extends Templater
       /* translators: Event Type 'Festival' */
       return _e("Festival", "yesticket");
     }
-    _e($type, 'yesticket');
+    echo \esc_html__((string) $type, 'yesticket');
   }
 
   /**

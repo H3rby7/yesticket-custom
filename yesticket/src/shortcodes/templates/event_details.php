@@ -5,7 +5,7 @@
     <h5><?php _e("Hints", "yesticket"); ?></h5>
     <?php echo \nl2br(\htmlentities($item->event_notes_help)); ?>
     <h5><?php _e("Tickets", "yesticket"); ?></h5>
-    <?php echo \nl2br($item->tickets); ?>
+    <?php echo \nl2br(\esc_html($item->tickets)); ?>
     <h5><?php _e("Location", "yesticket"); ?></h5>
     <?php echo $this->render_template('event_details_location', \compact("item")); ?>
   </div>

@@ -19,7 +19,7 @@
     <?php } ?>
   </div>
   <div class='ytp-event-ticket'>
-    <a href="<?php echo $item->yesticket_booking_url; ?>" target="_blank" class="ytp-button">
+    <a href="<?php echo \esc_url($item->yesticket_booking_url); ?>" target="_blank" class="ytp-button">
       <?php _e("Tickets", "yesticket"); ?>
     </a>
   </div>

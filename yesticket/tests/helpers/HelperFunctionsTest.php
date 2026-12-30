@@ -201,4 +201,15 @@ class HelperFunctionsTest extends WP_UnitTestCase
       "Letter 'x' is not present, Should return FALSE"
     );
   }
+
+  /**
+   * @covers ::ytp_css_value
+   */
+  function test_ytp_css_value()
+  {
+    foreach (['white', '#fff000', 'rgb(0, 80, 80)', 'rgba(255,13,57,0.5)', '120%', '1.5em', '-1px'] as $valid) {
+      $this->assertSame($valid, \ytp_css_value($valid), "'$valid' should not be changed");
+    }
+    $this->assertSame('redstyleb', \ytp_css_value('red;}</style><b>'));
+  }
 }

@@ -134,7 +134,20 @@ function ytp_render_shortcode_container_div($shortcode_class, $att)
   } elseif ($att["theme"] == "dark") {
     return "<div class='$shortcode_class ytp-dark'>\n";
   }
-  return "<div class='$shortcode_class " . $att["theme"] . "'>\n";
+  return "<div class='$shortcode_class " . \esc_attr($att["theme"]) . "'>\n";
+}
+
+/**
+ * Reduce a shortcode attribute to characters used in CSS colors and sizes,
+ * so that it can't leave its place in a <style> block.
+ * 
+ * @param string $value of the shortcode attribute
+ * 
+ * @return string
+ */
+function ytp_css_value($value)
+{
+  return \preg_replace('/[^a-zA-Z0-9#%.,()\s-]/', '', (string) $value);
 }
 
 /**

@@ -1,3 +1,8 @@
+# 2.0.3
+
+* Security: Escape all texts and addresses of events and testimonials before showing them. Please update.
+* Fix teaser texts of the slides being cut in the middle of an umlaut.
+
 # 2.0.2
 
 * Minimum WP version is now 6.2
