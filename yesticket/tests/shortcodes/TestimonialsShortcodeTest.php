@@ -61,7 +61,7 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
     $api_mock->expects($this->once())
       ->method('getTestimonials')
       ->with($this->anything())
-      ->will($this->throwException(new InvalidArgumentException("api-key not set!")));
+      ->willThrowException(new InvalidArgumentException("api-key not set!"));
     // Call shortcode
     $result = Testimonials::shortCode([]);
     $this->assertNotEmpty($result);

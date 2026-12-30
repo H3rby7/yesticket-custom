@@ -62,7 +62,7 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
       ->expects($this->once())
       ->method('getEvents')
       ->with($this->anything())
-      ->will($this->throwException(new InvalidArgumentException("api-key not set!")));
+      ->willThrowException(new InvalidArgumentException("api-key not set!"));
     // Call shortcode
     $result = EventsCards::shortCode([]);
     $this->assertNotEmpty($result);
