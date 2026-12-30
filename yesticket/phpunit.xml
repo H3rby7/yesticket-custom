@@ -19,11 +19,9 @@
 		disableCodeCoverageIgnore="true">
     <include>
       <directory>./src/</directory>
-      <directory>./tests/</directory>
     </include>
     <exclude>
-      <directory suffix=".php">src/generated</directory>
-      <file>src/autoload.php</file>
+      <directory>./tests/</directory>
     </exclude>
     <report>
       <clover outputFile="/app/coverage-reports/coverage.xml"/>
