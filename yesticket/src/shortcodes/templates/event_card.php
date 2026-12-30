@@ -13,8 +13,8 @@ $ts = $time->getTimestamp();
       </div>
       <div class="ytp-event-card-body">
         <div class="ytp-event-card-body-fade-out"></div>
-        <small class="ytp-event-card-location"><?php echo \htmlentities($item->location_name); ?></small>
-        <strong class="ytp-event-card-title"><?php echo \htmlentities($item->event_name); ?></strong>
+        <small class="ytp-event-card-location"><?php echo \esc_html($item->location_name); ?></small>
+        <strong class="ytp-event-card-title"><?php echo \esc_html($item->event_name); ?></strong>
       </div>
     </div>
   </div>

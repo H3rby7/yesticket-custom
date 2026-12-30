@@ -175,7 +175,7 @@ class Testimonials extends Templater
       __('%1$s on %2$s about \'%3$s\'.', "yesticket"),
       $source,
       \ytp_render_date($date),
-      \htmlentities($event)
+      \esc_html($event)
     );
   }
 }
