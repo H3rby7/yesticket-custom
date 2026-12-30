@@ -44,14 +44,16 @@ class Slides extends EventUsingShortcode
     }
   }
 
+  private const DEFAULT_MS_PER_SLIDE = '10000';
+  private const DEFAULT_TEASER_LENGTH = '250';
   protected function shortCodeArgs($atts)
   {
     return \shortcode_atts(array(
       'type' => 'all',
       'count' => 100,
       'grep' => NULL,
-      'teaser-length' => '250',
-      'ms-per-slide' => '10000',
+      'teaser-length' => Slides::DEFAULT_TEASER_LENGTH,
+      'ms-per-slide' => Slides::DEFAULT_MS_PER_SLIDE,
       'text-scale' => '100%',
       'color-1' => 'white',
       'color-2' => 'black',
@@ -69,6 +71,11 @@ class Slides extends EventUsingShortcode
 
   function render_contents($result, $att)
   {
+    // START: Override invalid values with defaults
+    if ((int) $att['ms-per-slide'] < 1) $att['ms-per-slide'] = Slides::DEFAULT_MS_PER_SLIDE;
+    if ((int) $att['teaser-length'] < 1) $att['teaser-length'] = Slides::DEFAULT_TEASER_LENGTH;
+    // END:   Override invalid values with defaults
+
     return $this->render_template("slides", \compact("result", "att"));
   }
 

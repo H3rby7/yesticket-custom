@@ -296,6 +296,41 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
   }
 
   /**
+   * Test passing invalid $att values for teaser-length and ms-per-slide
+   */
+  function test_shortcode_invalid_att()
+  {
+    $input_att = array(
+      'teaser-length' => 'obszön lang', # <- expects a parsable int
+      'ms-per-slide' => 'ja' # <- expects a parsable int
+    );
+    // Mock API
+    $api_mock = $this->initMock();
+    $mock_result = [$this->createMockEvent()];
+    // Override event description with a very long text
+    $mock_result[0]->event_description = "This is the event description of event 2161 and very long, because we want to test for the default teaser-length to kick in, instead of an invalid value passed as attribute. Therefore this teaser text, just like AI texts, will be very long, however have zero amazing content.";
+    $api_mock
+      ->expects($this->once())
+      ->method('getEvents')
+      ->with($this->anything())
+      ->willReturn($mock_result);
+    $this->expectTranslate("F j, Y \a\\t g:i A");
+    $this->expectTranslate("improv theatre show");
+    $this->expectTranslate("welcome to our");
+    $this->expectTranslate("where everything is made up");
+    // Call shortcode
+    $result = Slides::shortCode($input_att);
+    $this->assertNotEmpty($result);
+    // produces valid HTML
+    $asXML = $this->validateAndGetAsXml($result);
+    $this->assertHtmlHasClass('ytp-slides', $asXML);
+    $this->assertJs($asXML, 10000);
+    $eventSection = $asXML->xpath("//section")[1];
+    $this->assertHtmlContainsText("This is the event description of event 2161 and very long, because we want to test for the default teaser-length to kick in, instead of an invalid value passed as attribute.", $eventSection, "First sentence(s) within 250 characters of event description should be visible");
+    $this->assertHtmlDoesNotContainText("Therefore this teaser text, just like AI texts, will be very long, however have zero amazing content", $eventSection, "Event description should be cropped (sentences ending later than 250 chars)!");
+  }
+
+  /**
    * Find <script> tag in $xml and assert contents
    * 
    * @param SimpleXMLElement $xml
@@ -319,7 +354,9 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
    */
   function assertJs($xml, $slideTime)
   {
-    $script = $xml->xpath("//script")[0];
+    $scripts = $xml->xpath("//script");
+    $this->assertNotEmpty($scripts, "Should render a 'script' section! XML is: $xml");
+    $script = $scripts[0];
     $this->assertHtmlContainsText("window.addEventListener('load'", $script);
     $this->assertHtmlContainsText("new WebSlides(", $script);
     $this->assertHtmlContainsText("autoslide: $slideTime", $script);
