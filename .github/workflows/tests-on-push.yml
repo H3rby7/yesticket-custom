@@ -278,6 +278,9 @@ jobs:
           - version_wordpress: "7.2"
             version_php: "8.5"
             version_php_unit: "9"
+          - version_wordpress: "7.2"
+            version_php: "8.6"
+            version_php_unit: "9"
       fail-fast: true
     steps:
       - name: Check out repository code
