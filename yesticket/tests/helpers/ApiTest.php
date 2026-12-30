@@ -92,7 +92,6 @@ class ApiTest extends WP_UnitTestCase
     $this->run_events("$base_uri?lang=en&organizer=1&key=key1", array(), '1', 'key1', 'en_EN');
     // Defaults of shortcode
     $this->run_events("$base_uri?count=9&type=all&lang=en&organizer=1&key=key1", array(
-      'env' => NULL,
       'api-version' => NULL,
       'organizer' => NULL,
       'key' => NULL,
@@ -144,7 +143,6 @@ class ApiTest extends WP_UnitTestCase
     $this->run_testimonials("$base_uri?lang=en&organizer=1&key=key1", array(), '1', 'key1', 'en_EN');
     // Defaults of shortcode
     $this->run_testimonials("$base_uri?count=9&type=all&lang=en&organizer=1&key=key1", array(
-      'env' => NULL,
       'api-version' => NULL,
       'organizer' => NULL,
       'key' => NULL,
