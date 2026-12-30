@@ -198,6 +198,38 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
     $this->assertHtmlHasClass('design-must-be-basic-or-jump', $asXML);
   }
 
+  function test_shortcode_escapes_author()
+  {
+    $cases = array('no' => '%1$s on %2$s.', 'yes' => '%1$s on %2$s about \'%3$s\'.');
+    foreach ($cases as $hasDetails => $expectedTranslation) {
+      $this->expectTranslate("F j, Y");
+      $this->expectTranslate($expectedTranslation);
+      $testimonial = $this->createMockTestimonial();
+      $testimonial->source = "<b>author</b>";
+      $testimonial->text = "text";
+      $testimonial->event_name = "event";
+      $this->initMock()->method('getTestimonials')->will($this->returnValue([$testimonial]));
+      $result = Testimonials::shortCode(array('details' => $hasDetails));
+      $this->assertStringNotContainsString('<b>', $result);
+      $this->assertStringContainsString('&lt;b&gt;author&lt;/b&gt;', $result);
+    }
+  }
+
+  function test_shortcode_escapes_text()
+  {
+    $this->expectTranslate("F j, Y");
+    $this->expectTranslate('%1$s on %2$s.');
+    $testimonial = $this->createMockTestimonial();
+    $testimonial->source = "author";
+    $testimonial->text = "evil feedback makes <script>alert(1);</script>";
+    $testimonial->event_name = "event";
+    $this->initMock()->method('getTestimonials')->will($this->returnValue([$testimonial]));
+    $result = Testimonials::shortCode([]);
+    $asXML = $this->validateAndGetAsXml($result);
+    $scripts = $asXML->xpath("//script");
+    $this->assertEmpty($scripts, "Should NOT render user-typed 'script' section! XML is: $result");
+  }
+
   /**
    * @param int $event_id (between 1000 and 9999!)
    */

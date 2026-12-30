@@ -44,14 +44,16 @@ class Slides extends EventUsingShortcode
     }
   }
 
+  private const DEFAULT_MS_PER_SLIDE = '10000';
+  private const DEFAULT_TEASER_LENGTH = '250';
   protected function shortCodeArgs($atts)
   {
     return \shortcode_atts(array(
       'type' => 'all',
       'count' => 100,
       'grep' => NULL,
-      'teaser-length' => '250',
-      'ms-per-slide' => '10000',
+      'teaser-length' => Slides::DEFAULT_TEASER_LENGTH,
+      'ms-per-slide' => Slides::DEFAULT_MS_PER_SLIDE,
       'text-scale' => '100%',
       'color-1' => 'white',
       'color-2' => 'black',
@@ -69,6 +71,11 @@ class Slides extends EventUsingShortcode
 
   function render_contents($result, $att)
   {
+    // START: Override invalid values with defaults
+    if ((int) $att['ms-per-slide'] < 1) $att['ms-per-slide'] = Slides::DEFAULT_MS_PER_SLIDE;
+    if ((int) $att['teaser-length'] < 1) $att['teaser-length'] = Slides::DEFAULT_TEASER_LENGTH;
+    // END:   Override invalid values with defaults
+
     return $this->render_template("slides", \compact("result", "att"));
   }
 
@@ -79,18 +86,18 @@ class Slides extends EventUsingShortcode
    */
   public function print_eventDescription($item, $att)
   {
-    $descr = $item->event_description;
-    if (\strlen($descr) < $att["teaser-length"]) {
-      print $descr;
+    $descr = (string) $item->event_description;
+    if (\mb_strlen($descr) < $att["teaser-length"]) {
+      print \esc_html($descr);
       return;
     }
-    $shorter = \substr($descr, 0, $att["teaser-length"]);
+    $shorter = \mb_substr($descr, 0, (int) $att["teaser-length"]);
     $indexOfLastPunctuationMark = \strpos_findLast_viaRegex($shorter, "/[!.?]/i");
     if (!$indexOfLastPunctuationMark) {
-      print $shorter . "[...]";
+      print \esc_html($shorter) . "[...]";
       return;
     } else {
-      print \substr($shorter, 0, $indexOfLastPunctuationMark + 1);
+      print \esc_html(\substr($shorter, 0, $indexOfLastPunctuationMark + 1));
       return;
     }
   }

@@ -230,6 +230,9 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
     $welcome1 = "servus y'all to this";
     $welcome2 = "shooooooow";
     $welcome3 = "(we improvise)";
+    $expectedWelcome1 = "servus y&amp;#039;all to this";
+    $expectedWelcome2 = $welcome2;
+    $expectedWelcome3 = $welcome3;
     $api_mock
       ->expects($this->once())
       ->method('getEvents')
@@ -247,7 +250,7 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
     // produces valid HTML
     $asXML = $this->validateAndGetAsXml($result);
     $this->assertHtmlHasClass('ytp-slides', $asXML);
-    $this->assertWelcomeSlide($asXML->xpath("//section")[0], $welcome1, $welcome2, $welcome3);
+    $this->assertWelcomeSlide($asXML->xpath("//section")[0], $expectedWelcome1, $expectedWelcome2, $expectedWelcome3);
   }
 
   /**
@@ -255,6 +258,12 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
    */
   function test_shortcode_set_all_att()
   {
+    $welcome1 = "servus y'all to this";
+    $welcome2 = "shooooooow";
+    $welcome3 = "(we improvise)";
+    $expectedWelcome1 = "servus y&amp;#039;all to this";
+    $expectedWelcome2 = $welcome2;
+    $expectedWelcome3 = $welcome3;
     $input_att = array(
       'type' => 'performance',
       'count' => 12,
@@ -264,9 +273,9 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
       'text-scale' => '15em',
       'color-1' => 'rgba(255,13,57,0.5)',
       'color-2' => '#33FF33',
-      'welcome-1' => "servus y'all to this",
-      'welcome-2' => 'shooooooow',
-      'welcome-3' => '(we improvise)',
+      'welcome-1' => $welcome1,
+      'welcome-2' => $welcome2,
+      'welcome-3' => $welcome3,
     );
     // Mock API
     $api_mock = $this->initMock();
@@ -287,12 +296,47 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
     // produces valid HTML
     $asXML = $this->validateAndGetAsXml($result);
     $this->assertHtmlHasClass('ytp-slides', $asXML);
-    $this->assertWelcomeSlide($asXML->xpath("//section")[0], $input_att["welcome-1"], $input_att["welcome-2"], $input_att["welcome-3"]);
+    $this->assertWelcomeSlide($asXML->xpath("//section")[0], $expectedWelcome1, $expectedWelcome2, $expectedWelcome3);
     $this->assertStyle($asXML, 'rgba(255,13,57,0.5)', '#33FF33', '15em');
     $this->assertJs($asXML, 777);
     $eventSection = $asXML->xpath("//section")[1];
     $this->assertHtmlContainsText("This is th", $eventSection, "Start of event description should be visible");
     $this->assertHtmlDoesNotContainText("event description of event 2161", $eventSection, "Event description should be cropped!");
+  }
+
+  /**
+   * Test passing invalid $att values for teaser-length and ms-per-slide
+   */
+  function test_shortcode_invalid_att()
+  {
+    $input_att = array(
+      'teaser-length' => 'obszön lang', # <- expects a parsable int
+      'ms-per-slide' => 'ja' # <- expects a parsable int
+    );
+    // Mock API
+    $api_mock = $this->initMock();
+    $mock_result = [$this->createMockEvent()];
+    // Override event description with a very long text
+    $mock_result[0]->event_description = "This is the event description of event 2161 and very long, because we want to test for the default teaser-length to kick in, instead of an invalid value passed as attribute. Therefore this teaser text, just like AI texts, will be very long, however have zero amazing content.";
+    $api_mock
+      ->expects($this->once())
+      ->method('getEvents')
+      ->with($this->anything())
+      ->willReturn($mock_result);
+    $this->expectTranslate("F j, Y \a\\t g:i A");
+    $this->expectTranslate("improv theatre show");
+    $this->expectTranslate("welcome to our");
+    $this->expectTranslate("where everything is made up");
+    // Call shortcode
+    $result = Slides::shortCode($input_att);
+    $this->assertNotEmpty($result);
+    // produces valid HTML
+    $asXML = $this->validateAndGetAsXml($result);
+    $this->assertHtmlHasClass('ytp-slides', $asXML);
+    $this->assertJs($asXML, 10000);
+    $eventSection = $asXML->xpath("//section")[1];
+    $this->assertHtmlContainsText("This is the event description of event 2161 and very long, because we want to test for the default teaser-length to kick in, instead of an invalid value passed as attribute.", $eventSection, "First sentence(s) within 250 characters of event description should be visible");
+    $this->assertHtmlDoesNotContainText("Therefore this teaser text, just like AI texts, will be very long, however have zero amazing content", $eventSection, "Event description should be cropped (sentences ending later than 250 chars)!");
   }
 
   /**
@@ -319,7 +363,9 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
    */
   function assertJs($xml, $slideTime)
   {
-    $script = $xml->xpath("//script")[0];
+    $scripts = $xml->xpath("//script");
+    $this->assertNotEmpty($scripts, "Should render a 'script' section! XML is: $xml");
+    $script = $scripts[0];
     $this->assertHtmlContainsText("window.addEventListener('load'", $script);
     $this->assertHtmlContainsText("new WebSlides(", $script);
     $this->assertHtmlContainsText("autoslide: $slideTime", $script);
@@ -335,9 +381,51 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
    */
   function assertWelcomeSlide($firstSlide, $welcome1, $welcome2, $welcome3)
   {
-    $this->assertHtmlContainsText($welcome1, $firstSlide, "First slide should contain '$welcome1'");
-    $this->assertHtmlContainsText($welcome2, $firstSlide, "First slide should contain '$welcome2'");
-    $this->assertHtmlContainsText($welcome3, $firstSlide, "First slide should contain '$welcome3'");
+    foreach ([$welcome1, $welcome2, $welcome3] as $line) {
+      $this->assertHtmlContainsText($line, $firstSlide, "First slide should contain '$line'");
+    }
+  }
+
+  /**
+   * Texts of the event and of the shortcode must not be able to add markup
+   */
+  function test_shortcode_escapes_output()
+  {
+    $event = $this->createMockEvent();
+    $event->event_name = "<b>name</b>";
+    $event->location_name = "<b>location</b>";
+    $event->event_description = "<b>description</b>";
+    $this->initMock()->method('getEvents')->will($this->returnValue([$event]));
+    $this->expectTranslate("F j, Y \a\\t g:i A");
+    $this->expectTranslate("improv theatre show");
+    $this->expectTranslate("welcome to our");
+    $this->expectTranslate("where everything is made up");
+    $result = Slides::shortCode(array(
+      'welcome-1' => '<b>welcome</b>',
+      'color-1' => 'red;}</style><b>color</b>',
+      'ms-per-slide' => '5000}); alert(1',
+    ));
+    $this->assertStringNotContainsString('<b>', $result);
+    $this->assertStringContainsString('&lt;b&gt;name&lt;/b&gt;', $result);
+    $this->assertSame(1, \substr_count($result, '</style>'));
+    $this->assertStringContainsString('autoslide: 5000', $result);
+    $this->assertStringNotContainsString('alert(1', $result);
+  }
+
+  /**
+   * The teaser must not be cut in the middle of a multibyte character
+   */
+  function test_teaser_length_counts_characters()
+  {
+    $event = $this->createMockEvent();
+    $event->event_description = "\u{00E4}\u{00F6}\u{00FC}\u{00E4}\u{00F6}\u{00FC}";
+    $this->initMock()->method('getEvents')->will($this->returnValue([$event]));
+    $this->expectTranslate("F j, Y \a\\t g:i A");
+    $this->expectTranslate("improv theatre show");
+    $this->expectTranslate("welcome to our");
+    $this->expectTranslate("where everything is made up");
+    $result = Slides::shortCode(array('teaser-length' => '3'));
+    $this->assertStringContainsString("<p>\u{00E4}\u{00F6}\u{00FC}[...]</p>", $result);
   }
 
   /**
@@ -356,6 +444,7 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
     $e->location_city = "Paradise City $event_id";
     $e->event_datetime = "{$event_id}-03-20 20:00:00";
     $e->yesticket_booking_url = "https://link-to-my-tickets/event-{$event_id}";
+    $e->event_picture_url = "https://cdn.of-yesticket/picture_me.php?id={$event_id}";
     $e->event_description = "This is the event description of event {$event_id}";
     return $e;
   }
