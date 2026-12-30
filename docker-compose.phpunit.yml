@@ -4,7 +4,10 @@ services:
       context: .
       dockerfile: tools/phpunit.dockerfile
       # args:
+      #   VERSION_WP: 7.2
       #   VERSION_PHP: 8.6
+      #   VERSION_PHP_UNIT: 9
+      #   VERSION_XDEBUG: 3.6.0alpha1
     working_dir: /app/yesticket
     command: phpunit
     environment:
