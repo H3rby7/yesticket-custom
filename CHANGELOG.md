@@ -1,9 +1,41 @@
+# 2.0.2
+
+* Minimum WP version is now 6.2
+
+### Yesticket-Adjustments
+
+*(not a major release, since the old APi endpoints are already offline)*
+
+* RM 'dev' env param (API is no longer available)
+* RM 'v1' api (API v1 is no longer available)
+
+## Tested Compatibility
+
+WP-VERSION | PHP 7.2 | PHP 7.3 | PHP 7.4 | PHP 8.0 | PHP 8.1 | PHP 8.2 | PHP 8.3 | PHP 8.4 | PHP 8.5 | PHP 8.6 | 
+---------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- | -------
+6.2        | yes     | yes     | yes     | yes     | yes     | yes     | -       | -       | -       | -
+6.3        | yes     | yes     | yes     | yes     | yes     | yes     | -       | -       | -       | -
+6.4        | yes     | yes     | yes     | yes     | yes     | yes     | yes     | -       | -       | -
+6.5        | yes     | yes     | yes     | yes     | yes     | yes     | yes     | -       | -       | -
+6.6        | yes     | yes     | yes     | yes     | yes     | yes     | yes     | -       | -       | -
+6.7        | yes     | yes     | yes     | yes     | yes     | yes     | yes     | yes     | -       | -
+6.8        | yes     | yes     | yes     | yes     | yes     | yes     | yes     | yes     | -       | -
+6.9        | yes     | yes     | yes     | yes     | yes     | yes     | yes     | yes     | yes     | -
+7.0        | -       | -       | yes     | yes     | yes     | yes     | yes     | yes     | yes     | -
+7.1        | -       | -       | yes     | yes     | yes     | yes     | yes     | yes     | yes     | -
+7.2        | -       | -       | yes     | yes     | yes     | yes     | yes     | yes     | yes     | yes
+
+### Development Experience
+
+* Updates local dev env to WP 7.2
+* Updates phpunit testing to 9.6
+
 # 2.0.1
 
 * Fix cache saving items indefinitely when the time was not explicitely set.
 * Development: Introduced Matrix Testing to test against different PHP/Wordpress Versions
 
-## Compability
+## Compatibility
 
 WP-VERSION | PHP 7.2 | PHP 7.3 | PHP 7.4 | PHP 8.0 | PHP 8.1 | PHP 8.2
 ---------- | ------- | ------- | ------- | ------- | ------- | -------
@@ -30,7 +62,7 @@ WP-VERSION | PHP 7.2 | PHP 7.3 | PHP 7.4 | PHP 8.0 | PHP 8.1 | PHP 8.2
     * All options are explained
     * Configure your api access there.
 
-## Compability
+## Compatibility
 
 WP-VERSION | PHP VERSION | STATUS
 ---------- | ----------- | -------
