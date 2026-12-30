@@ -344,3 +344,4 @@ jobs:
           phpunit
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v3
+        if: matrix.version_wordpress == 7.2 && matrix.version_php == 8.6
