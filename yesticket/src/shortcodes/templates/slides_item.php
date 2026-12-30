@@ -1,5 +1,5 @@
 <section class="yesticket-slide">
-  <span class="background fadeIn" style="background-image:url('<?php echo \esc_url(\str_replace("'", '%27', (string) $event->getPictureUrl())); ?>')"></span>
+  <span class="background fadeIn" style="background-image:url('<?php echo \esc_url($event->getPictureUrl()); ?>')"></span>
   <div class="wrap">
     <div class="yesticket-event-meta slide-top slideInLeft delay">
       <h2 class="yesticket-event-name"><?php echo \esc_html($event->event_name); ?></h2>
