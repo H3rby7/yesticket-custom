@@ -164,67 +164,49 @@
 
 .ytp-event-row {
 	padding: 20px 0;
+	border-bottom: 1px solid;
+}
+.ytp-event-row-flex {
 	display: flex;
 	flex-direction: row;
 	flex-wrap: wrap;
 	column-gap: 2em;
 	row-gap: 0.5em;
-	border-bottom: 1px solid;
 }
 .ytp-event-info {
-	flex: 99999 1 min-content;
-	min-width: 24em;
+	flex-grow: 2;
+	flex-basis: 20em;
+}
+.ytp-event-picture-container {
+	flex-grow: 1;
+	flex-basis: 15em;
+}
+.ytp-event-row-with-picture .ytp-event-info {
+	flex-basis: 15em;
 }
 .ytp-event-picture {
-	/* Next to the event. If there is not enough space, it moves above the event and takes the full width. */
-	flex: 1 1 12em;
 	min-width: 0;
 	max-width: 100%;
 	height: auto;
 	aspect-ratio: 1200 / 628;
 	object-fit: cover;
-	align-self: flex-start;
 	border-radius: 4px;
 }
-.ytp-event-content {
-	/* Texts and button next to the picture */
-	flex: 99999 1 16em;
-	min-width: 16em;
+.ytp-event-details-and-tickets {
 	display: flex;
+	flex-direction: row;
+  justify-content: space-between;
+	gap: 1em;
 	flex-wrap: wrap;
-	column-gap: 2em;
-	row-gap: 0.5em;
 }
-.ytp-event-content .ytp-event-info {
-	min-width: 16em;
-}
-.ytp-event-content .ytp-event-details {
-	flex: 0 0 100%;
-	min-width: 0;
-	margin-top: -0.5em;
-}
-@media only screen and (min-width: 600px) {
-	.ytp-event-picture {
-		flex-basis: 11em;
-	}
-	.ytp-event-content {
-		column-gap: 1em;
-	}
-	.ytp-event-content .ytp-event-info {
-		min-width: 14em;
-	}
-	.ytp-event-content .ytp-event-ticket {
-		/* If there is not enough space, the button moves below the texts */
-		flex: 0 0 auto;
-	}
-	.ytp-event-content .ytp-event-details {
-		/* Below the button, so the details can use the full width */
-		order: 1;
-	}
+.ytp-event-details {
+	flex-grow: 1;
+	flex-basis: 20em;
 }
 .ytp-event-ticket {
-	flex: 1 0 auto;
 	text-align: center;
+	flex-basis: 8em;
+  flex-shrink: 0;
 }
 .ytp-event-location::after {
 	content: ",";
@@ -236,7 +218,7 @@
 	margin: 0 0 5px 0;
 }
 .ytp-event-type {
-	font-size: 0.4em;
+	font-size: 0.75em;
 	text-transform: uppercase;
 	font-weight: 700;
 	display: inline-block;
@@ -270,7 +252,6 @@
 }
 .ytp-event-details-details {
 	font-size: 1em;
-	margin-top: 0.5em;
 }
 .ytp-event-details-details h5 {
 	margin-bottom: 0;
