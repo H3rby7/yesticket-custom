@@ -4,9 +4,12 @@ Wordpress Plugin to display Events, Shows, Performances, Workshops, Festivals an
 
 [![codecov](https://codecov.io/gh/H3rby7/yesticket-custom/branch/main/graph/badge.svg?token=HJCBUM2CST)](https://codecov.io/gh/H3rby7/yesticket-custom)
 
-# Installing in Wordpress
+**Minimum versions:**
 
-***Requires at least wordpress 6.2***
+* Wordpress >= 6.2
+* PHP >= 7.2
+
+# Installing in Wordpress
 
 1. In your Wordpress go to `Plugins > Install`.
 2. Select the plugin ZIP archive.
