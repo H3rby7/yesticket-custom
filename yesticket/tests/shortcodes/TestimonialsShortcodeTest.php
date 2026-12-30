@@ -21,9 +21,11 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
   {
     // Inject Mock into API::$instance
     $_cache_property = new ReflectionProperty(Testimonials::class, "api");
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     $instance = Testimonials::getInstance();
     $api_mock = $this->createMock(Api::class);
     $_cache_property->setValue($instance, $api_mock);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     return $api_mock;
   }
 

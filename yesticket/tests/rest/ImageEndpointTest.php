@@ -58,8 +58,10 @@ class ImageEndpointTest extends WP_UnitTestCase
   {
     $_class = new ReflectionClass(ImageEndpoint::class);
     $_instance_prop = $_class->getProperty("instance");
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_instance_prop->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     $_instance_prop->setValue(NULL, NULL);
     $this->assertNotEmpty(ImageEndpoint::getInstance());
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_instance_prop->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
   }
 
   /**
@@ -69,9 +71,11 @@ class ImageEndpointTest extends WP_UnitTestCase
   {
     // Inject Mock into API::$instance
     $_cache_property = new ReflectionProperty(ImageEndpoint::class, "api");
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     $instance = ImageEndpoint::getInstance();
     $cache_mock = $this->createMock(ImageApi::class);
     $_cache_property->setValue($instance, $cache_mock);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     return $cache_mock;
   }
 

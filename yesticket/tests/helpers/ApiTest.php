@@ -30,10 +30,11 @@ class ApiTest extends WP_UnitTestCase
   {
     // Inject Mock into API::$instance
     $_cache_property = new ReflectionProperty(Api::class, "cache");
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     $instance = Api::getInstance();
     $cache_mock = $this->createMock(RestCache::class);
     $_cache_property->setValue($instance, $cache_mock);
-
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     $cache_mock
       ->expects($this->once())
       ->method('getFromCacheOrFresh')
