@@ -6,6 +6,8 @@ Wordpress Plugin to display Events, Shows, Performances, Workshops, Festivals an
 
 # Installing in Wordpress
 
+***Requires at least wordpress 6.2***
+
 1. In your Wordpress go to `Plugins > Install`.
 2. Select the plugin ZIP archive.
 3. Activate plugin
