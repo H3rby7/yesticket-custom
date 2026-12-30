@@ -21,12 +21,11 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
   {
     // Inject Mock into API::$instance
     $_cache_property = new ReflectionProperty(Slides::class, "api");
-    $_cache_property->setAccessible(true);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     $instance = Slides::getInstance();
-    $api_mock = $this->getMockBuilder(Api::class)
-      ->setMethods(['getEvents'])
-      ->getMock();
+    $api_mock = $this->createMock(Api::class);
     $_cache_property->setValue($instance, $api_mock);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     return $api_mock;
   }
 
@@ -134,10 +133,11 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->anything())
-      ->will($this->throwException(new InvalidArgumentException("api-key not set!")));
+      ->willThrowException(new InvalidArgumentException("api-key not set!"));
     // Translations
     $this->expectTranslate("improv theatre show");
     $this->expectTranslate("welcome to our");
@@ -155,10 +155,11 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->anything())
-      ->will($this->returnValue(json_decode('{"message":"no items found"}')));
+      ->willReturn(json_decode('{"message":"no items found"}'));
     // Translations
     $this->expectTranslate("improv theatre show");
     $this->expectTranslate("welcome to our");
@@ -184,11 +185,12 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
     $expectedWelcome1 = $this->expectTranslate("welcome to our");
     $expectedWelcome2 = $this->expectTranslate("improv theatre show");
     $expectedWelcome3 = $this->expectTranslate("where everything is made up");
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       // Expect call using the defaults
-      ->with($this->identicalTo(array('type' => 'all', 'env' => 'prod', 'count' => 100, 'grep' => NULL, 'teaser-length' => '250', 'ms-per-slide' => '10000', 'text-scale' => '100%', 'color-1' => 'white', 'color-2' => 'black', 'welcome-1' => $expectedWelcome1, 'welcome-2' => $expectedWelcome2, 'welcome-3' => $expectedWelcome3)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('type' => 'all', 'count' => 100, 'grep' => NULL, 'teaser-length' => '250', 'ms-per-slide' => '10000', 'text-scale' => '100%', 'color-1' => 'white', 'color-2' => 'black', 'welcome-1' => $expectedWelcome1, 'welcome-2' => $expectedWelcome2, 'welcome-3' => $expectedWelcome3)))
+      ->willReturn($mock_result);
     // Translations
     $this->expectTranslate("F j, Y \a\\t g:i A");
     // Call shortcode
@@ -228,11 +230,12 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
     $welcome1 = "servus y'all to this";
     $welcome2 = "shooooooow";
     $welcome3 = "(we improvise)";
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       // Expect call using different welcome texts
-      ->with($this->identicalTo(array('type' => 'all', 'env' => 'prod', 'count' => 100, 'grep' => NULL, 'teaser-length' => '250', 'ms-per-slide' => '10000', 'text-scale' => '100%', 'color-1' => 'white', 'color-2' => 'black', 'welcome-1' => $welcome1, 'welcome-2' => $welcome2, 'welcome-3' => $welcome3)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('type' => 'all', 'count' => 100, 'grep' => NULL, 'teaser-length' => '250', 'ms-per-slide' => '10000', 'text-scale' => '100%', 'color-1' => 'white', 'color-2' => 'black', 'welcome-1' => $welcome1, 'welcome-2' => $welcome2, 'welcome-3' => $welcome3)))
+      ->willReturn($mock_result);
     // Translations (note that some of the translations are made to produce the shortcode default $att array.)
     $this->expectTranslate("F j, Y \a\\t g:i A");
     $this->expectTranslate("improv theatre show");
@@ -254,7 +257,6 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
   {
     $input_att = array(
       'type' => 'performance',
-      'env' => 'dev',
       'count' => 12,
       'grep' => 'f',
       'teaser-length' => '10',
@@ -269,10 +271,11 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
     // Mock API
     $api_mock = $this->initMock();
     $mock_result = [$this->createMockEvent()];
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->identicalTo($input_att))
-      ->will($this->returnValue($mock_result));
+      ->willReturn($mock_result);
     // Translations (note that some of the translations are made to produce the shortcode default $att array.)
     $this->expectTranslate("F j, Y \a\\t g:i A");
     $this->expectTranslate("improv theatre show");
@@ -351,9 +354,9 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
     $e->event_type = $event_type;
     $e->location_name = "My amazing stage $event_id";
     $e->location_city = "Paradise City $event_id";
-    $e->event_datetime = "${event_id}-03-20 20:00:00";
-    $e->yesticket_booking_url = "https://link-to-my-tickets/event-${event_id}";
-    $e->event_description = "This is the event description of event ${event_id}";
+    $e->event_datetime = "{$event_id}-03-20 20:00:00";
+    $e->yesticket_booking_url = "https://link-to-my-tickets/event-{$event_id}";
+    $e->event_description = "This is the event description of event {$event_id}";
     return $e;
   }
 }

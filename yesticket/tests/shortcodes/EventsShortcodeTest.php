@@ -21,12 +21,11 @@ class EventsShortcodeTest extends YTP_TranslateTestCase
   {
     // Inject Mock into API::$instance
     $_cache_property = new ReflectionProperty(Events::class, "api");
-    $_cache_property->setAccessible(true);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     $instance = Events::getInstance();
-    $api_mock = $this->getMockBuilder(Api::class)
-      ->setMethods(['getEvents'])
-      ->getMock();
+    $api_mock = $this->createMock(Api::class);
     $_cache_property->setValue($instance, $api_mock);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     return $api_mock;
   }
 
@@ -59,10 +58,11 @@ class EventsShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->anything())
-      ->will($this->throwException(new InvalidArgumentException("api-key not set!")));
+      ->willThrowException(new InvalidArgumentException("api-key not set!"));
     // Call shortcode
     $result = Events::shortCode([]);
     $this->assertNotEmpty($result);
@@ -77,10 +77,11 @@ class EventsShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->anything())
-      ->will($this->returnValue(json_decode('{"message":"no items found"}')));
+      ->willReturn(json_decode('{"message":"no items found"}'));
     // Translations
     $expectedContent = $this->expectTranslate("At this time no upcoming events are available.");
     // Call shortcode
@@ -98,11 +99,12 @@ class EventsShortcodeTest extends YTP_TranslateTestCase
     // Mock API
     $api_mock = $this->initMock();
     $mock_result = [$this->createMockEvent()];
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       // Expect call using the defaults
-      ->with($this->identicalTo(array('env' => NULL, 'api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'theme' => 'light', 'grep' => NULL, 'details' => 'no',)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'theme' => 'light', 'grep' => NULL, 'details' => 'no',)))
+      ->willReturn($mock_result);
     // Translations
     $expectedType = $this->expectTranslate("Performance");
     $this->expectTranslate("F j, Y \a\\t g:i A");
@@ -137,11 +139,12 @@ class EventsShortcodeTest extends YTP_TranslateTestCase
     // Mock API
     $api_mock = $this->initMock();
     $mock_result = [$this->createMockEvent()];
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       // Expect call using different type, theme and details
-      ->with($this->identicalTo(array('env' => NULL, 'api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'performance', 'count' => 100, 'theme' => 'dark', 'grep' => NULL, 'details' => 'yes',)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'performance', 'count' => 100, 'theme' => 'dark', 'grep' => NULL, 'details' => 'yes',)))
+      ->willReturn($mock_result);
     // Translations
     $this->expectTranslate("F j, Y \a\\t g:i A");
     $this->expectTranslate("Tickets");
@@ -167,6 +170,10 @@ class EventsShortcodeTest extends YTP_TranslateTestCase
     $this->assertHtmlContainsText("March 20, 2161 at 8:00 PM", $item, "Item should show the date and time.");
     $this->assertHtmlContainsText("my test event 2161", $item, "Item should show the event_name.");
     $this->assertHtmlContainsText("My amazing stage 2161", $item, "Item should show the location_name.");
+    $this->assertHtmlContainsText("Test Ave. 2161", $item, "Item should show the location_street.");
+    $this->assertHtmlContainsText("ZIP-Code 2161", $item, "Item should show the location_zip.");
+    $this->assertHtmlContainsText("State of the Art 2161", $item, "Item should show the location_state.");
+    $this->assertHtmlContainsText("Country 2161", $item, "Item should show the location_country.");
     $this->assertHtmlContainsText("Paradise City 2161", $item, "Item should show the location_city.");
     // Assert no details are shown
     $this->assertHtmlContainsText("This is the event description of event 2161", $item, "Item should provide details, as \$att details is 'yes'");
@@ -178,7 +185,6 @@ class EventsShortcodeTest extends YTP_TranslateTestCase
   function test_shortcode_set_all_att()
   {
     $input_att = array(
-      'env' => 'dev',
       'api-version' => 2,
       'organizer' => 16,
       'key' => 'an-api-key-for-16',
@@ -190,10 +196,11 @@ class EventsShortcodeTest extends YTP_TranslateTestCase
     );
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->identicalTo($input_att))
-      ->will($this->returnValue([]));
+      ->willReturn([]);
     $this->expectTranslate("At this time no upcoming events are available.");
     // Call shortcode
     $result = Events::shortCode($input_att);
@@ -213,12 +220,16 @@ class EventsShortcodeTest extends YTP_TranslateTestCase
     $e->event_name = "my test event $event_id";
     $e->event_type = $event_type;
     $e->location_name = "My amazing stage $event_id";
+    $e->location_street = "Test Ave. $event_id";
+    $e->location_zip = "ZIP-Code $event_id";
     $e->location_city = "Paradise City $event_id";
-    $e->event_datetime = "${event_id}-03-20 20:00:00";
-    $e->yesticket_booking_url = "https://link-to-my-tickets/event-${event_id}";
-    $e->event_description = "This is the event description of event ${event_id}";
-    $e->event_notes_help = "This offers help for event ${event_id}";
-    $e->tickets = "Stringified ticket sction for ${event_id}";
+    $e->location_state = "State of the Art $event_id";
+    $e->location_country = "Country $event_id";
+    $e->event_datetime = "{$event_id}-03-20 20:00:00";
+    $e->yesticket_booking_url = "https://link-to-my-tickets/event-{$event_id}";
+    $e->event_description = "This is the event description of event {$event_id}";
+    $e->event_notes_help = "This offers help for event {$event_id}";
+    $e->tickets = "Stringified ticket sction for {$event_id}";
     return $e;
   }
 }

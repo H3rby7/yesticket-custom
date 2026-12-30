@@ -21,12 +21,11 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
   {
     // Inject Mock into API::$instance
     $_cache_property = new ReflectionProperty(Testimonials::class, "api");
-    $_cache_property->setAccessible(true);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     $instance = Testimonials::getInstance();
-    $api_mock = $this->getMockBuilder(Api::class)
-      ->setMethods(['getTestimonials'])
-      ->getMock();
+    $api_mock = $this->createMock(Api::class);
     $_cache_property->setValue($instance, $api_mock);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     return $api_mock;
   }
 
@@ -62,7 +61,7 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
     $api_mock->expects($this->once())
       ->method('getTestimonials')
       ->with($this->anything())
-      ->will($this->throwException(new InvalidArgumentException("api-key not set!")));
+      ->willThrowException(new InvalidArgumentException("api-key not set!"));
     // Call shortcode
     $result = Testimonials::shortCode([]);
     $this->assertNotEmpty($result);
@@ -77,10 +76,11 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getTestimonials')
       ->with($this->anything())
-      ->will($this->returnValue(json_decode('{"message":"no items found"}')));
+      ->willReturn(json_decode('{"message":"no items found"}'));
     // Translations
     $expectedContent = $this->expectTranslate("At this time no audience feedback is present.");
     // Call shortcode
@@ -98,11 +98,12 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
     // Mock API
     $api_mock = $this->initMock();
     $mock_result = [$this->createMockTestimonial()];
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getTestimonials')
       // Expect call using the defaults
-      ->with($this->identicalTo(array('env' => NULL, 'api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'design' => 'basic', 'details' => 'no',)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'design' => 'basic', 'details' => 'no',)))
+      ->willReturn($mock_result);
     // Translations
     $this->expectTranslate("F j, Y");
     $this->expectTranslate('%1$s on %2$s.');
@@ -129,11 +130,12 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
     // Mock API
     $api_mock = $this->initMock();
     $mock_result = [$this->createMockTestimonial()];
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getTestimonials')
       // Expect call using different design and details
-      ->with($this->identicalTo(array('env' => NULL, 'api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'design' => 'jump', 'details' => 'yes',)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 100, 'design' => 'jump', 'details' => 'yes',)))
+      ->willReturn($mock_result);
     // Translations
     $this->expectTranslate("F j, Y");
     $this->expectTranslate('%1$s on %2$s about \'%3$s\'.');
@@ -157,7 +159,6 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
   function test_shortcode_set_all_att()
   {
     $input_att = array(
-      'env' => 'dev',
       'api-version' => 2,
       'organizer' => 16,
       'key' => 'an-api-key-for-16',
@@ -168,10 +169,11 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
     );
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getTestimonials')
       ->with($this->identicalTo($input_att))
-      ->will($this->returnValue([]));
+      ->willReturn([]);
     $this->expectTranslate("At this time no audience feedback is present.");
     // Call shortcode
     $result = Testimonials::shortCode($input_att);
@@ -182,10 +184,11 @@ class TestimonialsShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getTestimonials')
       ->with($this->anything())
-      ->will($this->returnValue([]));
+      ->willReturn([]);
     $this->expectTranslate("At this time no audience feedback is present.");
     // Call shortcode
     $result = Testimonials::shortCode(array('design' => 'invalid-design'));

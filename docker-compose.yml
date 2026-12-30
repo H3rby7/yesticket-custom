@@ -1,15 +1,14 @@
-version: '3'
-
 services:
   wp:
     # https://hub.docker.com/_/wordpress/
-    # image: wordpress:6.1.1:latest
-    image: wordpress:5.6.0-php7.2
-    # image: wordpress:5.9.2-php7.3
-    # image: wordpress:6.1.1-php7.4
-    # image: wordpress:6.1.1-php8.0
-    # image: wordpress:6.1.1-php8.1
-    # image: wordpress:6.1.1-php8.2
+    # image: wordpress:latest
+    image: wordpress:7.2.0-php8.6
+    # image: wordpress:7.1.5-php8.6
+    # image: wordpress:7.0.4-php8.5
+    # image: wordpress:6.9.4-php8.5
+    # image: wordpress:6.8.3-php8.5
+    # image: wordpress:6.7.2-php8.4
+    # image: wordpress:6.6.2-php8.3
     ports:
       - ${IP}:80:80 # change ip if required
     volumes:
@@ -40,6 +39,7 @@ services:
 
   wpcli:
     image: wordpress:cli
+    user: "33:33" # should be the 'www-data' user within the wordpress image. If not, 'cat /etc/passwd' inside the wordpress image to find the correct user id.
     volumes:
       - ./config/php.conf.ini:/usr/local/etc/php/conf.d/conf.ini
       - ./bin/install-wp.sh:/usr/local/bin/install-wp.sh
@@ -70,32 +70,36 @@ services:
       wp: 
         condition: service_started
 
-  # pma:
-  #   image: phpmyadmin/phpmyadmin
-  #   environment:
-  #     # https://docs.phpmyadmin.net/en/latest/setup.html#docker-environment-variables
-  #     PMA_HOST: db
-  #     PMA_PORT: 3306
-  #     MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}" #user will be 'root'
-  #     UPLOAD_LIMIT: 50M
-  #   networks:
-  #     - development
-  #   ports:
-  #     - ${IP}:8080:80
-  #   links:
-  #     - db:db
+  pma:
+    profiles: [debug]
+    image: phpmyadmin/phpmyadmin
+    environment:
+      # https://docs.phpmyadmin.net/en/latest/setup.html#docker-environment-variables
+      PMA_HOST: db
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}" #user will be 'root'
+      UPLOAD_LIMIT: 50M
+    networks:
+      - development
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - ${IP}:8080:80
+    links:
+      - db:db
 
   db:
-    image: "mariadb:10.9"
+    image: "mariadb:13.1.2"
     volumes:
       - ./wp-data:/docker-entrypoint-initdb.d
       - db_data:/var/lib/mysql
     environment:
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-      MYSQL_DATABASE: "${DB_NAME}"
-      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
-      MYSQL_USER: "${DB_USER}"
-      MYSQL_PASSWORD: "${DB_PASSWORD}"
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: "${DB_NAME}"
+      MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+      MARIADB_USER: "${DB_USER}"
+      MARIADB_PASSWORD: "${DB_PASSWORD}"
     deploy:
       resources:
         limits:
@@ -107,9 +111,9 @@ services:
     networks:
       - development
     healthcheck:
-      test: "healthcheck.sh --no-defaults || exit 1"
-      interval: 5s
-      timeout: 2s
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
       retries: 3
       start_period: 10s
 

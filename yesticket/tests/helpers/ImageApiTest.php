@@ -24,10 +24,10 @@ class ImageApiTest extends WP_UnitTestCase
   {
     $_class = new ReflectionClass(ImageApi::class);
     $_instance_prop = $_class->getProperty("instance");
-    $_instance_prop->setAccessible(true);
-    $_instance_prop->setValue(NULL);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_instance_prop->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
+    $_instance_prop->setValue(NULL, NULL);
     $this->assertNotEmpty(ImageApi::getInstance());
-    $_instance_prop->setAccessible(false);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_instance_prop->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
   }
 
   /**
@@ -37,12 +37,11 @@ class ImageApiTest extends WP_UnitTestCase
   {
     // Inject Mock into ImageApi::$instance
     $_cache_property = new ReflectionProperty(ImageApi::class, "cache");
-    $_cache_property->setAccessible(true);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     $instance = ImageApi::getInstance();
-    $cache_mock = $this->getMockBuilder(ImageCache::class)
-      ->setMethods(['getFromCacheOrFresh'])
-      ->getMock();
+    $cache_mock = $this->createMock(ImageCache::class);
     $_cache_property->setValue($instance, $cache_mock);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     return $cache_mock;
   }
 
@@ -56,7 +55,8 @@ class ImageApiTest extends WP_UnitTestCase
     // Set up mock to return a png on 'image/png'
     $mock_result = new CachedImage();
     $cache_mock = $this->initMock();
-    $cache_mock->expects($this->once())
+    $cache_mock
+      ->expects($this->once())
       ->method('getFromCacheOrFresh')
       ->with(
         $expected_url,
@@ -64,36 +64,10 @@ class ImageApiTest extends WP_UnitTestCase
           return \is_callable($getFunction);
         })
       )
-      ->will($this->returnValue($mock_result));
+      ->willReturn($mock_result);
     // Call and assert
     $request = new WP_REST_Request();
     $request['event_id'] = 123;
-    $this->assertSame($mock_result, ImageApi::getInstance()->getEventImage($request));
-  }
-
-  /**
-   * @covers YesTicket\ImageApi
-   */
-  function test_cache_returns_cachedImage_dev()
-  {
-    // Define expected yesticket URL for image
-    $expected_url = "https://www.yesticket.org/dev/picture.php?event=123";
-    // Set up mock to return a png on 'image/png'
-    $mock_result = new CachedImage();
-    $cache_mock = $this->initMock();
-    $cache_mock->expects($this->once())
-      ->method('getFromCacheOrFresh')
-      ->with(
-        $expected_url,
-        $this->callback(function ($getFunction) {
-          return \is_callable($getFunction);
-        })
-      )
-      ->will($this->returnValue($mock_result));
-    // Call and assert
-    $request = new WP_REST_Request();
-    $request['event_id'] = 123;
-    $request['env'] = 'dev';
     $this->assertSame($mock_result, ImageApi::getInstance()->getEventImage($request));
   }
 
@@ -106,10 +80,11 @@ class ImageApiTest extends WP_UnitTestCase
     $get_url = "https://www.yesticket.org/picture.php?event=123";
     // Set up mock to throw an ImageException
     $cache_mock = $this->initMock();
-    $cache_mock->expects($this->once(0))
+    $cache_mock
+      ->expects($this->once(0))
       ->method('getFromCacheOrFresh')
       ->with($get_url)
-      ->will($this->returnValue(new WP_Error(503)));
+      ->willReturn(new WP_Error(503));
     $request = new WP_REST_Request();
     $request['event_id'] = 123;
     $result = ImageApi::getInstance()->getEventImage($request);
@@ -131,7 +106,7 @@ class ImageApiTest extends WP_UnitTestCase
   private function mockHttpResponse($headers = [], $status_code = 200, $msg = 'OK', $body = '', $success = 1)
   {
     return array(
-      'headers'     => new Requests_Utility_CaseInsensitiveDictionary($headers),
+      'headers'     => new WpOrg\Requests\Utility\CaseInsensitiveDictionary($headers),
       'cookies'     => array(),
       'filename'    => null,
       'response'    => array('code' => $status_code, 'message' => $msg),
@@ -173,7 +148,8 @@ class ImageApiTest extends WP_UnitTestCase
     $expected_url = "https://www.yesticket.org/picture.php?event=$event_id";
     // Make our Mock validation run the passed function.
     $cache_mock = $this->initMock();
-    $cache_mock->expects($this->once())
+    $cache_mock
+      ->expects($this->once())
       ->method('getFromCacheOrFresh')
       ->with(
         $expected_url,
@@ -209,7 +185,7 @@ class ImageApiTest extends WP_UnitTestCase
           return true;
         })
       )
-      ->will($this->returnValue(new CachedImage()));
+      ->willReturn(new CachedImage());
     // Start test.
     $request = new WP_REST_Request();
     $request['event_id'] = $event_id;

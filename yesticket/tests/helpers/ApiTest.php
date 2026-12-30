@@ -30,18 +30,16 @@ class ApiTest extends WP_UnitTestCase
   {
     // Inject Mock into API::$instance
     $_cache_property = new ReflectionProperty(Api::class, "cache");
-    $_cache_property->setAccessible(true);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     $instance = Api::getInstance();
-    $cache_mock = $this->getMockBuilder(RestCache::class)
-      ->setMethods(['getFromCacheOrFresh'])
-      ->getMock();
+    $cache_mock = $this->createMock(RestCache::class);
     $_cache_property->setValue($instance, $cache_mock);
-
-    // Set up mock for call
-    $cache_mock->expects($this->once())
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
+    $cache_mock
+      ->expects($this->once())
       ->method('getFromCacheOrFresh')
       ->with($expected_url)
-      ->will($this->returnValue(\json_encode($mock_result)));
+      ->willReturn(\json_encode($mock_result));
   }
 
   /**
@@ -94,7 +92,6 @@ class ApiTest extends WP_UnitTestCase
     $this->run_events("$base_uri?lang=en&organizer=1&key=key1", array(), '1', 'key1', 'en_EN');
     // Defaults of shortcode
     $this->run_events("$base_uri?count=9&type=all&lang=en&organizer=1&key=key1", array(
-      'env' => NULL,
       'api-version' => NULL,
       'organizer' => NULL,
       'key' => NULL,
@@ -110,24 +107,6 @@ class ApiTest extends WP_UnitTestCase
     $this->run_events("$base_uri?count=50&lang=en&organizer=1&key=key1", array('count' => '50'), '1', 'key1', 'en_EN');
     // type = all
     $this->run_events("$base_uri?type=all&lang=en&organizer=1&key=key1", array('type' => 'all'), '1', 'key1', 'en_EN');
-    // api-version = 1
-    $this->run_events("https://www.yesticket.org/api/events-endpoint.php?lang=en&organizer=1&key=key1", array('api-version' => '1'), '1', 'key1', 'en_EN');
-  }
-
-  /**
-   * @covers YesTicket\Api
-   */
-  function test_getEvents_dev()
-  {
-    $base_uri = 'https://www.yesticket.org/dev/api/v2/events.php';
-    // Generate a Mock Result
-    $evt1 = new Event(false);
-    $evt1->event_name = "My mocked event #1";
-
-    $this->prepare("$base_uri?lang=en&organizer=1&key=key1", [$evt1], '1', 'key1', 'en_EN');
-    $result = Api::getInstance()->getEvents(array('env' => 'dev'));
-    $this->assertCount(1, $result);
-    $this->assertTrue($result[0]->isDevEnvironment());
   }
 
   /**
@@ -164,7 +143,6 @@ class ApiTest extends WP_UnitTestCase
     $this->run_testimonials("$base_uri?lang=en&organizer=1&key=key1", array(), '1', 'key1', 'en_EN');
     // Defaults of shortcode
     $this->run_testimonials("$base_uri?count=9&type=all&lang=en&organizer=1&key=key1", array(
-      'env' => NULL,
       'api-version' => NULL,
       'organizer' => NULL,
       'key' => NULL,
@@ -175,8 +153,6 @@ class ApiTest extends WP_UnitTestCase
     $this->run_testimonials("$base_uri?lang=de&organizer=1&key=key1", array(), '1', 'key1', 'de_DE');
     // Different organizer & key
     $this->run_testimonials("$base_uri?lang=en&organizer=2&key=keyof2", array('organizer' => '2', 'key' => 'keyof2'), '1', 'key1', 'en_EN');
-    // env = dev
-    $this->run_testimonials("https://www.yesticket.org/dev/api/v2/testimonials.php?lang=en&organizer=1&key=key1", array('env' => 'dev'), '1', 'key1', 'en_EN');
     // count = 50
     $this->run_testimonials("$base_uri?count=50&lang=en&organizer=1&key=key1", array('count' => '50'), '1', 'key1', 'en_EN');
     // types
@@ -184,8 +160,6 @@ class ApiTest extends WP_UnitTestCase
     $this->run_testimonials("$base_uri?type=performance&lang=en&organizer=1&key=key1", array('type' => 'performance'), '1', 'key1', 'en_EN');
     $this->run_testimonials("$base_uri?type=workshop&lang=en&organizer=1&key=key1", array('type' => 'workshop'), '1', 'key1', 'en_EN');
     $this->run_testimonials("$base_uri?type=festival&lang=en&organizer=1&key=key1", array('type' => 'festival'), '1', 'key1', 'en_EN');
-    // api-version = 1
-    $this->run_testimonials("https://www.yesticket.org/api/testimonials-endpoint.php?lang=en&organizer=1&key=key1", array('api-version' => '1'), '1', 'key1', 'en_EN');
   }
 
   private function run_events_forThrows($req_settings, $att, $exception, $exception_msg)
@@ -258,20 +232,20 @@ class ApiTest extends WP_UnitTestCase
       array('organizer_id' => '1', 'api_key' => 'key1'),
       array('api-version' => 'a string'),
       InvalidArgumentException::class,
-      '"api-version" must be an int bigger or equal to 1 and smaller or equal to'
+      '"api-version" must be an int'
     );
   }
 
   /**
    * @covers YesTicket\Api
    */
-  function test_getEventsApiVersionLowerThan1_expectThrows()
+  function test_getEventsApiVersionLowerThan2_expectThrows()
   {
     $this->run_events_forThrows(
       array('organizer_id' => '1', 'api_key' => 'key1'),
-      array('api-version' => 0),
+      array('api-version' => 1),
       InvalidArgumentException::class,
-      '"api-version" must be an int bigger or equal to 1 and smaller or equal to'
+      'bigger or equal to 2'
     );
   }
 
@@ -284,7 +258,7 @@ class ApiTest extends WP_UnitTestCase
       array('organizer_id' => '1', 'api_key' => 'key1'),
       array('api-version' => '3'),
       InvalidArgumentException::class,
-      '"api-version" must be an int bigger or equal to 1 and smaller or equal to'
+      'smaller or equal to 2'
     );
   }
 
@@ -336,20 +310,20 @@ class ApiTest extends WP_UnitTestCase
       array('organizer_id' => '1', 'api_key' => 'key1'),
       array('api-version' => 'a string'),
       InvalidArgumentException::class,
-      '"api-version" must be an int bigger or equal to 1 and smaller or equal to'
+      '"api-version" must be an int'
     );
   }
 
   /**
    * @covers YesTicket\Api
    */
-  function test_getTestimonialsApiVersionLowerThan1_expectThrows()
+  function test_getTestimonialsApiVersionLowerThan2_expectThrows()
   {
     $this->run_testimonials_forThrows(
       array('organizer_id' => '1', 'api_key' => 'key1'),
-      array('api-version' => 0),
+      array('api-version' => 1),
       InvalidArgumentException::class,
-      '"api-version" must be an int bigger or equal to 1 and smaller or equal to'
+      'bigger or equal to 2'
     );
   }
 
@@ -362,7 +336,7 @@ class ApiTest extends WP_UnitTestCase
       array('organizer_id' => '1', 'api_key' => 'key1'),
       array('api-version' => '3'),
       InvalidArgumentException::class,
-      '"api-version" must be an int bigger or equal to 1 and smaller or equal to'
+      'smaller or equal to 2'
     );
   }
 }

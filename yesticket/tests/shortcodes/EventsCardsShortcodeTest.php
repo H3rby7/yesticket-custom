@@ -21,12 +21,11 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
   {
     // Inject Mock into API::$instance
     $_cache_property = new ReflectionProperty(EventsCards::class, "api");
-    $_cache_property->setAccessible(true);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     $instance = EventsCards::getInstance();
-    $api_mock = $this->getMockBuilder(Api::class)
-      ->setMethods(['getEvents'])
-      ->getMock();
+    $api_mock = $this->createMock(Api::class);
     $_cache_property->setValue($instance, $api_mock);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     return $api_mock;
   }
 
@@ -59,10 +58,11 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->anything())
-      ->will($this->throwException(new InvalidArgumentException("api-key not set!")));
+      ->willThrowException(new InvalidArgumentException("api-key not set!"));
     // Call shortcode
     $result = EventsCards::shortCode([]);
     $this->assertNotEmpty($result);
@@ -77,10 +77,11 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
   {
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->anything())
-      ->will($this->returnValue(json_decode('{"message":"no cards found"}')));
+      ->willReturn(json_decode('{"message":"no cards found"}'));
     // Translations
     $expectedContent = $this->expectTranslate("At this time no upcoming events are available.");
     // Call shortcode
@@ -98,11 +99,12 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
     // Mock API
     $api_mock = $this->initMock();
     $mock_result = [$this->createMockEvent()];
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       // Expect call using the defaults
-      ->with($this->identicalTo(array('env' => NULL, 'api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 9, 'theme' => 'light', 'grep' => NULL)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 9, 'theme' => 'light', 'grep' => NULL)))
+      ->willReturn($mock_result);
     // Call shortcode
     $result = EventsCards::shortCode([]);
     $this->assertNotEmpty($result);
@@ -113,7 +115,7 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
     $this->assertHtmlDoesNotHaveClass('ytp-dark', $asXML);
     // Check on our card.
     $card = $asXML->xpath("a[@href]")[0];
-    $this->assertNotEmpty($card, "Should contain an card.");
+    $this->assertNotEmpty($card, "Should contain a card.");
     $this->assertNotEmpty('ytp-event-card', $card->xpath("[@class='ytp-event-card']"));
     // General information
     $this->assertHtmlContainsText("Mar", $card, "Card should show the month");
@@ -128,11 +130,12 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
     // Mock API
     $api_mock = $this->initMock();
     $mock_result = [$this->createMockEvent()];
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       // Expect call using different type, theme and count
-      ->with($this->identicalTo(array('env' => NULL, 'api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'performance', 'count' => 16, 'theme' => 'dark', 'grep' => NULL)))
-      ->will($this->returnValue($mock_result));
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'performance', 'count' => 16, 'theme' => 'dark', 'grep' => NULL)))
+      ->willReturn($mock_result);
     // Call shortcode
     $result = EventsCards::shortCode(array('type' => 'performance', 'theme' => 'dark', 'count' => 16,));
     $this->assertNotEmpty($result);
@@ -156,7 +159,6 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
   function test_shortcode_set_all_att()
   {
     $input_att = array(
-      'env' => 'dev',
       'api-version' => 2,
       'organizer' => 16,
       'key' => 'an-api-key-for-16',
@@ -167,10 +169,11 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
     );
     // Mock API
     $api_mock = $this->initMock();
-    $api_mock->expects($this->once())
+    $api_mock
+      ->expects($this->once())
       ->method('getEvents')
       ->with($this->identicalTo($input_att))
-      ->will($this->returnValue([]));
+      ->willReturn([]);
     $this->expectTranslate("At this time no upcoming events are available.");
     // Call shortcode
     $result = EventsCards::shortCode($input_att);
@@ -191,11 +194,11 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
     $e->event_type = $event_type;
     $e->location_name = "My amazing stage $event_id";
     $e->location_city = "Paradise City $event_id";
-    $e->event_datetime = "${event_id}-03-20 20:00:00";
-    $e->yesticket_booking_url = "https://link-to-my-tickets/event-${event_id}";
-    $e->event_description = "This is the event description of event ${event_id}";
-    $e->event_notes_help = "This offers help for event ${event_id}";
-    $e->tickets = "Stringified ticket sction for ${event_id}";
+    $e->event_datetime = "{$event_id}-03-20 20:00:00";
+    $e->yesticket_booking_url = "https://link-to-my-tickets/event-{$event_id}";
+    $e->event_description = "This is the event description of event {$event_id}";
+    $e->event_notes_help = "This offers help for event {$event_id}";
+    $e->tickets = "Stringified ticket sction for {$event_id}";
     return $e;
   }
 }

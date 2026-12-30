@@ -63,7 +63,6 @@ abstract class EventUsingShortcode extends Templater
   protected function shortCodeArgs($atts)
   {
     return \shortcode_atts(array(
-      'env' => NULL,
       'api-version' => NULL,
       'organizer' => NULL,
       'key' => NULL,

@@ -88,7 +88,7 @@ class SettingsRequired extends SettingsSection
     print <<<EOD
         <input type='text'
                placeholder='61dc12e43225e22add15ff1b'
-               name='${opt_name}[api_key]'
+               name='{$opt_name}[api_key]'
                value='$api_key'>
 EOD;
     // !!!! Prior to PHP 7.3, the end identifier EOD must not be indented !!!!
@@ -105,7 +105,7 @@ EOD;
       <input type='number'
              min='1'
              step='1'
-             name='${opt_name}[organizer_id]'
+             name='{$opt_name}[organizer_id]'
              value='$organizer_id'>
 EOD;
     // !!!! Prior to PHP 7.3, the end identifier EOD must not be indented !!!!

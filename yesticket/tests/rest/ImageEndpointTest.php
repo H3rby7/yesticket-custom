@@ -58,10 +58,10 @@ class ImageEndpointTest extends WP_UnitTestCase
   {
     $_class = new ReflectionClass(ImageEndpoint::class);
     $_instance_prop = $_class->getProperty("instance");
-    $_instance_prop->setAccessible(true);
-    $_instance_prop->setValue(NULL);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_instance_prop->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
+    $_instance_prop->setValue(NULL, NULL);
     $this->assertNotEmpty(ImageEndpoint::getInstance());
-    $_instance_prop->setAccessible(false);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_instance_prop->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
   }
 
   /**
@@ -71,12 +71,11 @@ class ImageEndpointTest extends WP_UnitTestCase
   {
     // Inject Mock into API::$instance
     $_cache_property = new ReflectionProperty(ImageEndpoint::class, "api");
-    $_cache_property->setAccessible(true);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(true); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     $instance = ImageEndpoint::getInstance();
-    $cache_mock = $this->getMockBuilder(ImageApi::class)
-      ->setMethods(['getEventImage'])
-      ->getMock();
+    $cache_mock = $this->createMock(ImageApi::class);
     $_cache_property->setValue($instance, $cache_mock);
+    if (version_compare(PHP_VERSION, '8.1') < 0) $_cache_property->setAccessible(false); # As of PHP 8.1.0, calling this method has no effect; all properties are accessible by default.
     return $cache_mock;
   }
 
@@ -88,10 +87,11 @@ class ImageEndpointTest extends WP_UnitTestCase
     $mock_result = getCachedImage('image/jpeg', '\imagejpeg');
     $cache_mock = $this->initMock();
     $request = new WP_REST_Request('GET', '/yesticket/v1/picture/123');
-    $cache_mock->expects($this->once())
+    $cache_mock
+      ->expects($this->once())
       ->method('getEventImage')
       ->with($request)
-      ->will($this->returnValue($mock_result));
+      ->willReturn($mock_result);
     \ob_start();
     $response = @$this->server->dispatch($request);
     $output = \ob_end_clean();
@@ -109,10 +109,11 @@ class ImageEndpointTest extends WP_UnitTestCase
   {
     $cache_mock = $this->initMock();
     $request = new WP_REST_Request('GET', '/yesticket/v1/picture/123');
-    $cache_mock->expects($this->once())
+    $cache_mock
+      ->expects($this->once())
       ->method('getEventImage')
       ->with($request)
-      ->will($this->returnValue(new WP_Error(503, null, 'https://mock.response')));
+      ->willReturn(new WP_Error(503, null, 'https://mock.response'));
     \ob_start();
     $response = @$this->server->dispatch($request);
     \ob_end_clean();

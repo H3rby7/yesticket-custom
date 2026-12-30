@@ -1,31 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd"
+	xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.6/phpunit.xsd"
 	bootstrap="tests/bootstrap.php"
 	backupGlobals="false"
 	colors="true"
-	convertErrorsToExceptions="true"
-	convertNoticesToExceptions="true"
-	convertWarningsToExceptions="true"
+	failOnWarning="true"
+	failOnRisky="true"
 	>
-	<testsuites>
-		<testsuite name="standard">
-			<directory suffix="-test.php">./tests/</directory>
-		</testsuite>
-	</testsuites>
-	<filter>
-		<whitelist>
-			<directory suffix=".php">./src/</directory>
-		</whitelist>
-	</filter>
-	<logging>
-		<log type="coverage-html" target="/app/coverage-reports/html" lowUpperBound="35" highLowerBound="70"/>
-		<log type="coverage-clover" target="/app/coverage-reports/coverage.xml"/>
-		<log type="coverage-php" target="/app/coverage-reports/coverage.serialized"/>
-		<log type="coverage-text" target="php://stdout" showUncoveredFiles="false"/>
-		<log type="junit" target="/app/coverage-reports/logfile.xml"/>
-		<log type="testdox-html" target="/app/coverage-reports/testdox.html"/>
-		<log type="testdox-text" target="/app/coverage-reports/testdox.txt"/>
-	</logging>
+  <testsuites>
+    <testsuite name="standard">
+      <directory suffix="Test.php">./tests/</directory>
+    </testsuite>
+  </testsuites>
+
+  <coverage includeUncoveredFiles="true"
+		ignoreDeprecatedCodeUnits="true"
+		disableCodeCoverageIgnore="true">
+    <include>
+      <directory>./src/</directory>
+      <directory>./tests/</directory>
+    </include>
+    <exclude>
+      <directory suffix=".php">src/generated</directory>
+      <file>src/autoload.php</file>
+    </exclude>
+    <report>
+      <clover outputFile="/app/coverage-reports/coverage.xml"/>
+      <html outputDirectory="/app/coverage-reports/html" lowUpperBound="35" highLowerBound="70"/>
+      <php outputFile="/app/coverage-reports/coverage.serialized"/>
+      <text outputFile="/app/coverage-reports/coverage.txt" showUncoveredFiles="true" showOnlySummary="true"/>
+      <xml outputDirectory="/app/coverage-reports/xml"/>
+    </report>
+  </coverage>
+  <logging>
+    <junit outputFile="/app/coverage-reports/logfile.xml"/>
+    <testdoxHtml outputFile="/app/coverage-reports/testdox.html"/>
+    <testdoxText outputFile="/app/coverage-reports/testdox.txt"/>
+  </logging>
 </phpunit>
+

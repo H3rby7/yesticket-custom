@@ -121,14 +121,12 @@ class CacheTest extends WP_UnitTestCase
   function test_clear_db_error()
   {
     // Set-Up DB mock
-    $wpdb_mock = $this->getMockBuilder(wpdb::class)
-      ->disableOriginalConstructor()
-      ->setMethods(['get_results'])
-      ->getMock();
-    $wpdb_mock->expects($this->once())
+    $wpdb_mock = $this->createMock(wpdb::class);
+    $wpdb_mock
+      ->expects($this->once())
       ->method('get_results')
       ->with()
-      ->will($this->returnValue(null));
+      ->willReturn(null);
     $wpdb_mock->last_error = 'test last error of wpdb';
     $wpdb_mock->prefix = 'wp_';
     LogCapture::start();
@@ -144,14 +142,12 @@ class CacheTest extends WP_UnitTestCase
   {
     \delete_transient('test-A');
     // Set-Up DB mock
-    $wpdb_mock = $this->getMockBuilder(wpdb::class)
-      ->disableOriginalConstructor()
-      ->setMethods(['get_results'])
-      ->getMock();
-    $wpdb_mock->expects($this->once())
+    $wpdb_mock = $this->createMock(wpdb::class);
+    $wpdb_mock
+      ->expects($this->once())
       ->method('get_results')
       ->with()
-      ->will($this->returnValue(array(array('test-A'))));
+      ->willReturn(array(array('test-A')));
     $wpdb_mock->last_error = null;
     $wpdb_mock->prefix = 'wp_';
     $this->assertFalse($this->testClass->clear($wpdb_mock));

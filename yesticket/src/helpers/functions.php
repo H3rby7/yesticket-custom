@@ -173,7 +173,7 @@ function ytp_sendHeaders($response)
 {
   if (!\headers_sent()) {
     foreach ($response->get_headers() as $header => $value) {
-      \header("${header}: ${value}", true);
+      \header("{$header}: {$value}", true);
     }
   }
 }

@@ -54,15 +54,21 @@ class Api
    * @var array(array)
    */
   private $apiEndpoints = array(
-    '1' => array(
-      'events' => 'events-endpoint.php',
-      'testimonials' => 'testimonials-endpoint.php',
-    ),
     '2' => array(
       'events' => 'v2/events.php',
       'testimonials' => 'v2/testimonials.php',
     ),
   );
+
+  /**
+   * Get the earliest API version
+   *
+   * @return number the earliest version, derived from $apiEndpoints
+   */
+  private function getEarliestApiVersion()
+  {
+    return \min(\array_keys($this->apiEndpoints));
+  }
 
   /**
    * Get the latest API version
@@ -161,8 +167,9 @@ class Api
       if (!\array_key_exists($att["api-version"], $this->apiEndpoints)) {
         throw new InvalidArgumentException(
           \sprintf(
-            /* translators: Error message, if the shortcode uses an invalid api-version - %1$s is replaced with the highest possible version */
-            __('The hidden field "api-version" must be an int bigger or equal to 1 and smaller or equal to %1$s.', "yesticket"),
+            /* translators: Error message, if the shortcode uses an invalid api-version - %1$s is replaced with the smallest, %2$s with the highest possible version */
+            __('The hidden field "api-version" must be an int bigger or equal to %1$s and smaller or equal to %2$s.', "yesticket"),
+            $this->getEarliestApiVersion(),
             $this->getLatestApiVersion()
           )
         );
@@ -216,11 +223,6 @@ class Api
     $apiCall = $this->buildUrl($att, "events");
     $json = $this->cache->getFromCacheOrFresh($apiCall);
     $event_list = \array_map('\Yesticket\Model\Event::fromStdClass', \json_decode($json, false));
-    if ($this->isDevEnv($att)) {
-      $event_list = \array_map(function($event) {
-        return $event->setYesticketEnvironment('dev');
-      }, $event_list);
-    }
     return $event_list;
   }
 
@@ -271,21 +273,14 @@ class Api
    */
   private function buildUrl($att, $type)
   {
-    // Check to add 'env' path to API call
-    $env_add = $this->isDevEnv($att) ? "/dev" : "";
-
     $api_endpoint = $this->getApiEndpoint($att, $type);
 
     // Build endpoint url
-    $get_url = "https://www.yesticket.org$env_add/api/$api_endpoint";
+    $get_url = "https://www.yesticket.org/api/$api_endpoint";
 
     // Add query parameters
     $get_url .= $this->buildQueryParams($att);
     return $get_url;
-  }
-
-  private function isDevEnv($att) {
-    return !empty($att["env"]) && $att["env"] == 'dev';
   }
 
   /**

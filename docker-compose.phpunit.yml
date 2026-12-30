@@ -1,16 +1,10 @@
-version: "3"
-
 services:
   wordpress_phpunit:
     build:
       context: .
       dockerfile: tools/phpunit.dockerfile
-      args:
-        VERSION_PHP: 7.2
-        VERSION_PHP_UNIT: 8
-        VERSION_WP: 6.1.1
-        VERSION_XDEBUG: 3.1.6
-        SED_OPTION: '-i'
+      # args:
+      #   VERSION_PHP: 8.6
     working_dir: /app/yesticket
     command: phpunit
     environment:
@@ -27,21 +21,21 @@ services:
     networks:
       - testing
     depends_on:
-      mysql_phpunit:
+      mariadb_phpunit:
         condition: service_healthy
     volumes:
       - "./:/app"
-      - "./config/wp-tests-config.php:/tmp/wordpress-tests-lib/wp-tests-config.php"
+      - "./config/wp-tests-config.php:/tmp/wordpress-test-library/wp-tests-config.php"
       - "testsuite:/tmp"
 # Changing the DB-Container name or env requires adaption in the phpunit.dockerfile!
-  mysql_phpunit:
-    image: "mariadb:10.9"
+  mariadb_phpunit:
+    image: "mariadb:13.1.2"
     environment:
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-      MYSQL_DATABASE: "wordpress_test"
-      MYSQL_ROOT_PASSWORD: "test"
-      MYSQL_USER: "yesticket"
-      MYSQL_PASSWORD: "test"
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: "wordpress_test"
+      MARIADB_ROOT_PASSWORD: "test"
+      MARIADB_USER: "yesticket"
+      MARIADB_PASSWORD: "test"
     deploy:
       resources:
         limits:
@@ -53,9 +47,9 @@ services:
     networks:
       - testing
     healthcheck:
-      test: "healthcheck.sh --no-defaults || exit 1"
-      interval: 5s
-      timeout: 2s
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
       retries: 3
       start_period: 10s
 

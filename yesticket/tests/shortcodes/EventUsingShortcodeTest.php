@@ -15,10 +15,10 @@ class EventUsingShortcodeTest extends WP_UnitTestCase
     \add_filter('locale', function () {
       return 'en_EN';
     }, 69);
-    $this->impl = $this->getMockBuilder(EventUsingShortcode::class)
-      ->disableOriginalConstructor()
-      ->setMethods(['render_contents', 'getInstance'])
-      ->getMock();
+    $this->impl = $this->createPartialMock(
+      EventUsingShortcode::class,
+      ['render_contents', 'getInstance']
+    );
   }
 
   public function tear_down(): void

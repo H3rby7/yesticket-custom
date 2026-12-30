@@ -4,6 +4,11 @@ Wordpress Plugin to display Events, Shows, Performances, Workshops, Festivals an
 
 [![codecov](https://codecov.io/gh/H3rby7/yesticket-custom/branch/main/graph/badge.svg?token=HJCBUM2CST)](https://codecov.io/gh/H3rby7/yesticket-custom)
 
+**Minimum versions:**
+
+* Wordpress >= 6.2
+* PHP >= 7.2
+
 # Installing in Wordpress
 
 1. In your Wordpress go to `Plugins > Install`.
@@ -34,6 +39,9 @@ And adjust the new `.env` file to your configuration.
 ### Start
 
     docker-compose run --rm wpcli install-wp.sh
+
+    # If things fail, debug with:
+    docker-compose run --rm wpcli bash -x install-wp.sh
 
 ## Stop DEV ENV
 
@@ -96,6 +104,8 @@ If it still fails try:
 
     docker-compose -f docker-compose.phpunit.yml up -d
     docker-compose -f docker-compose.phpunit.yml run --rm wordpress_phpunit phpunit --debug [...args]
+
+    docker-compose -f docker-compose.phpunit.yml run --rm -it wordpress_phpunit bash
 
 ### Stop automated Test Container
 

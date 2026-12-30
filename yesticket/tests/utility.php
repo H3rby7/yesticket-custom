@@ -137,7 +137,7 @@ abstract class YTP_HtmlTestCase extends WP_UnitTestCase
    * @param string $msg in case of failure
    */
   function assertHtmlHasClass($expected_class, $xml, $msg = null) {
-    $this->assertStringContainsString($expected_class, $xml->attributes()['class'], isset($msg) ? $msg : "Expected element to have class '${expected_class}'.");
+    $this->assertStringContainsString($expected_class, $xml->attributes()['class'], isset($msg) ? $msg : "Expected element to have class '{$expected_class}'.");
   }
 
   /**
@@ -148,7 +148,7 @@ abstract class YTP_HtmlTestCase extends WP_UnitTestCase
    * @param string $msg in case of failure
    */
   function assertHtmlDoesNotHaveClass($undesired_class, $xml, $msg = null) {
-    $this->assertStringNotContainsString($undesired_class, $xml->attributes()['class'], isset($msg) ? $msg : "Expected element to NOT have class '${undesired_class}'.");
+    $this->assertStringNotContainsString($undesired_class, $xml->attributes()['class'], isset($msg) ? $msg : "Expected element to NOT have class '{$undesired_class}'.");
   }
 
   /**
@@ -159,7 +159,7 @@ abstract class YTP_HtmlTestCase extends WP_UnitTestCase
    * @param string $msg in case of failure
    */
   function assertHtmlContainsText($expected_text, $xml, $msg = null) {
-    $this->assertStringContainsString($expected_text, $xml->asXML(), isset($msg) ? $msg : "Expected element to contain text '${expected_text}'.");
+    $this->assertStringContainsString($expected_text, $xml->asXML(), isset($msg) ? $msg : "Expected element to contain text '{$expected_text}'.");
   }
 
   /**
@@ -170,7 +170,7 @@ abstract class YTP_HtmlTestCase extends WP_UnitTestCase
    * @param string $msg in case of failure
    */
   function assertHtmlDoesNotContainText($undesired, $xml, $msg = null) {
-    $this->assertStringNotContainsString($undesired, $xml->asXML(), isset($msg) ? $msg : "Expected element to NOT contain text '${undesired}'.");
+    $this->assertStringNotContainsString($undesired, $xml->asXML(), isset($msg) ? $msg : "Expected element to NOT contain text '{$undesired}'.");
   }
 }
 
@@ -223,29 +223,31 @@ abstract class YTP_TemplateTestCase extends YTP_TranslateTestCase
 {
   /**
    * Return the template for a template test.
-   * This only works if directory structure and the test's filename follow the correct pattern.
+   * This only works if directory structure follows the correct pattern.
    * 
-   * @param string __FILE__
+   * @param string __DIR__
+   * @param string fileName
    * @return string templatePath
    */
-  public function getTemplatePath($file)
+  public function getTemplatePath($dir, $fileName)
   {
-    return str_replace('-test.php', '.php', str_replace('tests', 'src', $file));
+    return path_join(str_replace('tests', 'src', $dir), $fileName);
   }
 
   /**
    * Get templated XML for a template test
-   * This only works if directory structure and the test's filename follow the correct pattern.
+   * This only works if directory structure follows the correct pattern.
    * 
-   * @param string __FILE__
+   * @param string __DIR__
+   * @param string fileName
    * @param array $variables passed via 'compact', to be used via 'extract'
    * @return SimpleXMLElement
    * 
    * @see https://www.w3schools.com/xml/xpath_syntax.asp to select XML node to run assertions.
    */
-  public function includeTemplate($file, $variables = array())
+  public function includeTemplate($dir, $fileName, $variables = array())
   {
-    $template_path = $this->getTemplatePath($file);
+    $template_path = $this->getTemplatePath($dir, $fileName);
     if (!is_readable($template_path)) {
       throw new \Error("Cannot read template file '$template_path'");
     }
