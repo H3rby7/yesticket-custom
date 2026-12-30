@@ -230,6 +230,9 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
     $welcome1 = "servus y'all to this";
     $welcome2 = "shooooooow";
     $welcome3 = "(we improvise)";
+    $expectedWelcome1 = "servus y&amp;#039;all to this";
+    $expectedWelcome2 = $welcome2;
+    $expectedWelcome3 = $welcome3;
     $api_mock
       ->expects($this->once())
       ->method('getEvents')
@@ -247,7 +250,7 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
     // produces valid HTML
     $asXML = $this->validateAndGetAsXml($result);
     $this->assertHtmlHasClass('ytp-slides', $asXML);
-    $this->assertWelcomeSlide($asXML->xpath("//section")[0], $welcome1, $welcome2, $welcome3);
+    $this->assertWelcomeSlide($asXML->xpath("//section")[0], $expectedWelcome1, $expectedWelcome2, $expectedWelcome3);
   }
 
   /**
@@ -255,6 +258,12 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
    */
   function test_shortcode_set_all_att()
   {
+    $welcome1 = "servus y'all to this";
+    $welcome2 = "shooooooow";
+    $welcome3 = "(we improvise)";
+    $expectedWelcome1 = "servus y&amp;#039;all to this";
+    $expectedWelcome2 = $welcome2;
+    $expectedWelcome3 = $welcome3;
     $input_att = array(
       'type' => 'performance',
       'count' => 12,
@@ -264,9 +273,9 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
       'text-scale' => '15em',
       'color-1' => 'rgba(255,13,57,0.5)',
       'color-2' => '#33FF33',
-      'welcome-1' => "servus y'all to this",
-      'welcome-2' => 'shooooooow',
-      'welcome-3' => '(we improvise)',
+      'welcome-1' => $welcome1,
+      'welcome-2' => $welcome2,
+      'welcome-3' => $welcome3,
     );
     // Mock API
     $api_mock = $this->initMock();
@@ -287,7 +296,7 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
     // produces valid HTML
     $asXML = $this->validateAndGetAsXml($result);
     $this->assertHtmlHasClass('ytp-slides', $asXML);
-    $this->assertWelcomeSlide($asXML->xpath("//section")[0], $input_att["welcome-1"], $input_att["welcome-2"], $input_att["welcome-3"]);
+    $this->assertWelcomeSlide($asXML->xpath("//section")[0], $expectedWelcome1, $expectedWelcome2, $expectedWelcome3);
     $this->assertStyle($asXML, 'rgba(255,13,57,0.5)', '#33FF33', '15em');
     $this->assertJs($asXML, 777);
     $eventSection = $asXML->xpath("//section")[1];
@@ -372,10 +381,8 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
    */
   function assertWelcomeSlide($firstSlide, $welcome1, $welcome2, $welcome3)
   {
-    foreach ([$welcome1, $welcome2, $welcome3] as $welcome) {
-      // Texts are escaped by the template and '&' is escaped once more by prepHtmlForLibXML()
-      $expected = \str_replace('&', '&amp;', \esc_html($welcome));
-      $this->assertHtmlContainsText($expected, $firstSlide, "First slide should contain '$welcome'");
+    foreach ([$welcome1, $welcome2, $welcome3] as $line) {
+      $this->assertHtmlContainsText($line, $firstSlide, "First slide should contain '$line'");
     }
   }
 
