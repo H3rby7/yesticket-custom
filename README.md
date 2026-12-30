@@ -43,6 +43,9 @@ And adjust the new `.env` file to your configuration.
     # If things fail, debug with:
     docker-compose run --rm wpcli bash -x install-wp.sh
 
+    # To run the phpmyadmin UI (localhost:8080)
+    docker compose --profile debug up -d pma
+
 ## Stop DEV ENV
 
     docker-compose down --volumes
