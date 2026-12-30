@@ -143,7 +143,7 @@ abstract class EventUsingShortcode extends Templater
       /* translators: Event Type 'Festival' */
       return _e("Festival", "yesticket");
     }
-    echo \esc_html__((string) $type, 'yesticket');
+    \esc_html_e((string) $type, 'yesticket');
   }
 
   /**
