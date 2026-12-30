@@ -147,7 +147,8 @@ function ytp_render_shortcode_container_div($shortcode_class, $att)
  */
 function ytp_css_value($value)
 {
-  return \preg_replace('/[^a-zA-Z0-9#%.,()\s-]/', '', (string) $value);
+  $allowedSymbols = 'a-zA-Z0-9#%.,()\s-';
+  return \preg_replace("/[^{$allowedSymbols}]/", "", (string) $value);
 }
 
 /**
