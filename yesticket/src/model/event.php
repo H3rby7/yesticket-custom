@@ -5,6 +5,9 @@ namespace YesTicket\Model;
 class Event
 {
 
+  private const OLD_IMAGE_URL_PART = 'picture.php';
+  private const NEW_IMAGE_URL_PART = 'picture_me.php';
+
   /**
    * 'Convert' PHP StdClass into Event obj.
    * E.G. to use after \json_decode()
@@ -206,7 +209,7 @@ class Event
       return $this->pictureUrlFromId($this->event_id);
     }
     if (empty($this->event_picture_url)) {
-      // No event_id and no event_picture_url; using fallback (iamge 0)!
+      // No event_id and no event_picture_url; using fallback (image 0)!
       return $this->pictureUrlFromId(0);
     }
     // Fallback if we have an 'event_picture_url', we extract the ID (if possible)
@@ -215,7 +218,11 @@ class Event
       // Could not parse the URL, better use fallback (image 0)!
       return $this->pictureUrlFromId(0);
     }
-    \preg_match('/event=(?<id>\d+)/', $query, $matches);
+    if (stripos($this->event_picture_url, Event::OLD_IMAGE_URL_PART)) {
+      \preg_match('/event=(?<id>\d+)/', $query, $matches);
+    } elseif (stripos($this->event_picture_url, Event::NEW_IMAGE_URL_PART)) {
+      \preg_match('/id=(?<id>\d+)/', $query, $matches);
+    }
     if (\array_key_exists('id', $matches)) {
       // Could find an ID in the event_picture_url, returning a link using our cache
       return $this->pictureUrlFromId($matches['id']);
