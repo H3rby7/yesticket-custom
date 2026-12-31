@@ -2,7 +2,13 @@ name: Test on Push
 env:
   XDEBUG_MODE: coverage
 run-name: testing '${{ github.ref }}'
-on: [push]
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
 jobs:
   PhpUnit:
     runs-on: ubuntu-latest
