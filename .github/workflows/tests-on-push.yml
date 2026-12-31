@@ -349,5 +349,5 @@ jobs:
           echo "COMPOSER_VENDOR_DIR is '${COMPOSER_VENDOR_DIR}'"
           phpunit
       - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@v7
         if: matrix.version_wordpress == 7.2 && matrix.version_php == 8.6
