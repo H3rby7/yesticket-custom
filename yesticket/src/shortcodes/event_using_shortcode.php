@@ -132,11 +132,22 @@ abstract class EventUsingShortcode extends Templater
    * Print event type localized.
    * (Workaround to make the event $type translatable)
    * 
-   * @param string $type of the event
+   * @param string $item The Event
    * 
    */
-  public function render_eventType($type)
+  public function render_eventType($item)
   {
+    if (!isset($item)) {
+      \ytp_info(__FILE__, __LINE__, "Missing event!");
+      echo '';
+      return;
+    }
+    $type = $item->event_type;
+    if (!isset($type)) {
+      \ytp_debug(__FILE__, __LINE__, "Missing event type!");
+      echo '';
+      return;
+    }
     if (\strcasecmp('auftritt', $type) === 0) {
       /* translators: Event Type 'Performance' */
       return _e("Performance", "yesticket");
@@ -150,6 +161,22 @@ abstract class EventUsingShortcode extends Templater
       return _e("Festival", "yesticket");
     }
     \esc_html_e((string) $type, 'yesticket');
+  }
+
+  /**
+   * Renders the booking URL. Fallback to main Yesticket Page.
+   *
+   * @param string $item The Event
+   *
+   */
+  public function render_bookingUrl($item)
+  {
+    if (!isset($item) || !isset($item->yesticket_booking_url)) {
+      \ytp_debug(__FILE__, __LINE__, "Missing booking URL!");
+      echo 'https://yesticket.org';
+      return;
+    }
+    echo \esc_url($item->yesticket_booking_url);
   }
 
   /**

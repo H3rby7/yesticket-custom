@@ -7,7 +7,7 @@ if ($att["details"] == "yes") {
 ?>
 <div class='ytp-event-row<?php echo $with_picture ? " ytp-event-row-with-picture" : ""?>' id="<?php $this->render_event_id($item); ?>">
   <?php if ($att["type"] == "all") { ?>
-    <span class='ytp-event-type'><?php $this->render_eventType($item->event_type); ?></span>
+    <span class='ytp-event-type'><?php $this->render_eventType($item); ?></span>
   <?php } ?>
   <div class='ytp-event-row-flex'>
     <div class='ytp-event-info'>
@@ -30,7 +30,7 @@ if ($att["details"] == "yes") {
   <div class='ytp-event-details-and-tickets'>
     <?php echo $details; ?>
     <div class='ytp-event-ticket'>
-      <a href="<?php echo \esc_url($item->yesticket_booking_url); ?>" target="_blank" class="ytp-button">
+      <a href="<?php $this->render_bookingUrl($item); ?>" target="_blank" class="ytp-button">
         <?php _e("Tickets", "yesticket"); ?>
       </a>
     </div>

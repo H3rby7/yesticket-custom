@@ -1,6 +1,7 @@
 <?php
 
 use \YesTicket\EventUsingShortcode;
+use \YesTicket\Model\Event;
 
 include_once(__DIR__ . "/../utility.php");
 
@@ -27,11 +28,13 @@ class EventUsingShortcodeTest extends WP_UnitTestCase
     \remove_all_filters('locale', 69);
   }
 
-  function run_render_eventType($expected, $input)
+  function run_render_eventType($expected, $input, $errMsg = "should be translated to 'EN'")
   {
+    $e = new Event(true);
+    $e->event_type = $input;
     ob_start();
-    $this->impl->render_eventType($input);
-    $this->assertSame($expected, ob_get_clean(), "should be translated to 'EN'");
+    $this->impl->render_eventType($e);
+    $this->assertSame($expected, ob_get_clean(), $errMsg);
   }
 
   /**
@@ -39,9 +42,7 @@ class EventUsingShortcodeTest extends WP_UnitTestCase
    */
   function test_render_eventType_auftritt_lc()
   {
-    ob_start();
-    $this->impl->render_eventType("auftritt");
-    $this->assertSame("Performance", ob_get_clean(), "should be translated to 'EN'");
+    $this->run_render_eventType("Performance", "auftritt");
   }
 
   /**
@@ -49,9 +50,7 @@ class EventUsingShortcodeTest extends WP_UnitTestCase
    */
   function test_render_eventType_auftritt_uc()
   {
-    ob_start();
-    $this->impl->render_eventType("Auftritt");
-    $this->assertSame("Performance", ob_get_clean(), "should be translated to 'EN'");
+    $this->run_render_eventType("Performance", "Auftritt");
   }
 
   /**
@@ -59,9 +58,7 @@ class EventUsingShortcodeTest extends WP_UnitTestCase
    */
   function test_render_eventType_workshop_lc()
   {
-    ob_start();
-    $this->impl->render_eventType("workshop");
-    $this->assertSame("Workshop", ob_get_clean(), "should be translated to 'EN'");
+    $this->run_render_eventType("Workshop", "workshop");
   }
 
   /**
@@ -69,9 +66,7 @@ class EventUsingShortcodeTest extends WP_UnitTestCase
    */
   function test_render_eventType_workshop_uc()
   {
-    ob_start();
-    $this->impl->render_eventType("Workshop");
-    $this->assertSame("Workshop", ob_get_clean(), "should be translated to 'EN'");
+    $this->run_render_eventType("Workshop", "Workshop");
   }
 
   /**
@@ -79,9 +74,7 @@ class EventUsingShortcodeTest extends WP_UnitTestCase
    */
   function test_render_eventType_festival_lc()
   {
-    ob_start();
-    $this->impl->render_eventType("festival");
-    $this->assertSame("Festival", ob_get_clean(), "should be translated to 'EN'");
+    $this->run_render_eventType("Festival", "festival");
   }
 
   /**
@@ -89,9 +82,7 @@ class EventUsingShortcodeTest extends WP_UnitTestCase
    */
   function test_render_eventType_festival_uc()
   {
-    ob_start();
-    $this->impl->render_eventType("Festival");
-    $this->assertSame("Festival", ob_get_clean(), "should be translated to 'EN'");
+    $this->run_render_eventType("Festival", "Festival");
   }
 
   /**
@@ -99,9 +90,15 @@ class EventUsingShortcodeTest extends WP_UnitTestCase
    */
   function test_render_eventType_unknownEventType()
   {
-    ob_start();
-    $this->impl->render_eventType("unknownEventType");
-    $this->assertSame("unknownEventType", ob_get_clean(), "should return input as this type is unknown to us.");
+    $this->run_render_eventType("unknownEventType", "unknownEventType", "should return input as this type is unknown to us.");
+  }
+
+  /**
+   * @covers YesTicket\EventUsingShortcode::render_eventType
+   */
+  function test_render_eventType_unset()
+  {
+    $this->run_render_eventType("", NULL, "should return empty string");
   }
 
   /**

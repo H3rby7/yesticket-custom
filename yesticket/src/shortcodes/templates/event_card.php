@@ -2,7 +2,7 @@
 $time = \ytp_to_local_datetime($item->event_datetime);
 $ts = $time->getTimestamp();
 ?>
-<a href="<?php echo \esc_url($item->yesticket_booking_url); ?>" target="_blank">
+<a href="<?php $this->render_bookingUrl($item); ?>" target="_blank">
   <div class="ytp-event-card<?php echo $att["weekday"] == "yes" ? " ytp-event-card-with-weekday" : ""; ?>">
     <div class="ytp-event-card-image" style="background-image: url('<?php echo \esc_url($item->getPictureUrl()); ?>')"></div>
     <div class="ytp-event-card-text-wrapper">
