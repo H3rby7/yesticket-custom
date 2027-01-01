@@ -20,7 +20,7 @@ Wordpress Plugin to display Events, Shows, Performances, Workshops, Festivals an
 
 ## Customizing
 
-You can find the client-side CSS [here](./yesticket/front.css). Use your own CSS to overwrite the necessary styles.
+You can find the client-side CSS [here](./yesticket/src/ytp-site.css). Use your own CSS to overwrite the necessary styles.
 
 # Developing
 
@@ -52,7 +52,11 @@ And adjust the new `.env` file to your configuration.
 
 ## Deployment / Shipping
 
-Update [this file](README.md) and also update [the changelog](CHANGELOG.md)!
+Set the new version in [yesticket.php](./yesticket/yesticket.php) at two places: in the header and as `YTP_VERSION`.
+
+Update [this file](README.md) and also update [the changelog](CHANGELOG.md) and [the plugin readme](./yesticket/readme.txt)!
+
+To publish the version, the ZIP and `update.json` on yesticket.org have to be replaced together.
 
 ### Automated
 
@@ -62,23 +66,19 @@ Requires docker. Windows users: Make sure the `bin/*.sh` files have LF file endi
 
 ### Manual
 
-Zip the files inside the `yesticket` folder. It should contain the following files and folders:
+Copy the content of the `yesticket` folder into a folder named `yesticket` and zip this folder. The ZIP should contain:
 
-    |_admin.css
-    |_front.css
-    |_front.js
-    |_yesticket_api.php
-    |_yesticket_helpers.php
-    |_yesticket_plugin_page.php
-    |_yesticket.php
-    |_admin/*
-        |_(whole folder)
-    |_img/*
-        |_(whole folder)
-    |_languages/*
-        |_(whole folder)
-    |_shortcodes/*
-        |_(whole folder)
+    |yesticket/
+        |_CHANGELOG.md
+        |_yesticket.php
+        |_src/*
+            |_(whole folder)
+
+The name of the folder must not change.
+Otherwise WordPress installs an upload as additional plugin instead of replacing the old version.
+
+Run an [online Plugin ZIP Inspection](https://wptoolix.com/tools/wordpress-plugin-theme-zip-inspector/).
+
 ## Manual Testing
 
 1. On Settings page trigger all functions once

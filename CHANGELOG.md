@@ -1,3 +1,46 @@
+# 2.1.0
+
+All existing shortcodes and settings keep working. New options are switched off by default.
+
+## Updating
+
+* Upload the ZIP as usual (`Plugins > Install`) and choose to replace the current version.
+* If WordPress does not offer to replace it, your installed version is in a different folder. Just activate the new one: it deactivates the old version, which you can delete afterwards. Your settings are kept.
+
+## New
+
+* `[yesticket_testimonials]`: Filter by the title of the event with `grep="Hamlet"` and show recent testimonials only with `days="90"`. Can be combined with `type`.
+* `[yesticket_events]`: Show the picture of the event with `picture="yes"`.
+* `[yesticket_events]`, `[yesticket_events_list]`, `[yesticket_events_cards]` and `[yesticket_slides]`: Show the day of the week with `weekday="yes"`.
+* All new options are explained on the shortcodes page of the plugin.
+* If YesTicket can't be reached, the last known events and testimonials are shown for up to 24 hours. Without them, visitors see a general message instead of a technical one.
+
+## Fixed
+
+* The cache time from the settings was ignored, it was always 60 minutes.
+* The German translation, the logo and the preview images were missing, depending on the name of the plugin folder.
+* Event pictures were missing on websites without permalinks or with WordPress in a subfolder.
+* An unexpected answer from YesTicket could stop the whole page until the cache time was over.
+* An outage of YesTicket slowed down each page view. Now the plugin waits one minute before it tries again.
+* Files delivered by other plugins using the REST API could get damaged.
+* The settings were not available on websites which don't allow the installation of plugins.
+* Browsers kept old styles and scripts after an update.
+* A broken date could cut off the rest of the page.
+* Options copied into a visual editor were ignored without any message, if they kept their formatting or typographic quotes.
+* The shortcodes page explained `type="festivals"`, but only `type="festival"` works.
+* Warnings with PHP 8.1 and newer.
+
+## Security
+
+* The address for event pictures only fetches and stores pictures of events shown on your website. Before, anybody could fill the database with it.
+* Event pictures are stored unchanged, instead of being up to 250 times bigger. The PHP extension GD is no longer required.
+* Clearing the cache is protected against requests from other websites (CSRF).
+* Settings are checked when saved and escaped when shown.
+
+## Other changes
+
+* The ZIP contains the folder `yesticket`. Without it, WordPress 7.1.4 and newer installs each upload as an additional plugin.
+
 # 2.0.3
 
 * Security: Escape all texts and addresses of events and testimonials before showing them. Please update.

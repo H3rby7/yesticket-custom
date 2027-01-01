@@ -6,7 +6,7 @@ use \YesTicket\Cache;
 use \YesTicket\PluginOptions;
 use \YesTicket\RestCache;
 
-include_once("settings_section.php");
+include_once(__DIR__ . "/settings_section.php");
 include_once(__DIR__ . "/../helpers/cache.php");
 include_once(__DIR__ . "/../helpers/plugin_options.php");
 
@@ -105,7 +105,7 @@ class SettingsTechnical extends SettingsSection
   public function render()
   {
     $action = \esc_url(\admin_url('options.php'));
-    $tab = isset($_GET['tab']) ? ('&tab=' . $_GET['tab']) : '';
+    $tab = isset($_GET['tab']) ? ('&tab=' . \sanitize_key($_GET['tab'])) : '';
     $this->render_template('settings_technical', \compact("action", "tab"));
   }
 
@@ -118,7 +118,7 @@ class SettingsTechnical extends SettingsSection
     print <<<EOD
         <input type='number' 
                name='yesticket_settings_technical[cache_time_in_minutes]' 
-               min="0" 
+               min="1" 
                step="1" 
                value='$cache_time'>
 EOD;
@@ -155,6 +155,7 @@ EOD;
   public function feedback()
   {
     if (isset($_POST['clear-cache'])) {
+      \check_admin_referer('yesticket-clear-cache');
       return $this->clear_cache();
     }
   }

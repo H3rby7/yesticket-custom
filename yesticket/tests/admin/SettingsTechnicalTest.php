@@ -101,7 +101,9 @@ class SettingsTechnicalTest extends YTP_TranslateTestCase
     $settingsTechnical = new SettingsTechnical('yesticket-settings', $cache_mock, null);
 
     $_POST['clear-cache'] = 'yes';
+    $_REQUEST['_wpnonce'] = \wp_create_nonce('yesticket-clear-cache');
     $result = $settingsTechnical->feedback();
+    unset($_POST['clear-cache'], $_REQUEST['_wpnonce']);
     $this->assertNotEmpty($result);
     $asXML = $this->validateAndGetAsXml($result);
     $this->assertHtmlContainsText($expected_text, $asXML);
@@ -117,8 +119,45 @@ class SettingsTechnicalTest extends YTP_TranslateTestCase
     // Form element itself
     $this->assertNotEmpty($formXML, "Clear cache should have a form with method='post'.");
     $this->assertStringContainsString("admin.php?page=yesticket-settings&tab=technical", $formXML->xpath("@action")[0]);
+    // _wpnonce
+    $nonce = (string) $formXML->xpath("input[@name='_wpnonce']/@value")[0];
+    $this->assertNotEmpty(\wp_verify_nonce($nonce, 'yesticket-clear-cache'), "Clear cache should have a valid nonce.");
 
     // Submit BTN
     $this->assertNotEmpty($formXML->xpath("//input[@type='submit']"), "Form must have a submit input.");
+  }
+
+  /**
+   * Another website must not be able to send this form.
+   */
+  function test_feedback_clear_cache_without_nonce()
+  {
+    $cache_mock = $this->getMockBuilder(Cache::class)
+      ->setMethods(['clear', 'getInstance'])
+      ->getMock();
+    $cache_mock->expects($this->never())->method('clear');
+    $settingsTechnical = new SettingsTechnical('yesticket-settings', $cache_mock, null);
+    \remove_all_filters('gettext', 69);
+
+    $_POST['clear-cache'] = 'yes';
+    unset($_REQUEST['_wpnonce']);
+    $this->expectException(\WPDieException::class);
+    try {
+      $settingsTechnical->feedback();
+    } finally {
+      unset($_POST['clear-cache']);
+    }
+  }
+
+  function test_render_sanitizes_tab()
+  {
+    $settingsTechnical = new SettingsTechnical('yesticket-settings', null, null);
+    \remove_all_filters('gettext', 69);
+    $_GET['tab'] = 'technical"><b>';
+    \ob_start();
+    $settingsTechnical->render();
+    $result = \ob_get_clean();
+    unset($_GET['tab']);
+    $this->assertStringNotContainsString('technical"><b>', $result);
   }
 }

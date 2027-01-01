@@ -6,7 +6,7 @@ msgstr ""
 "Language: de_DE\n"
 "Language-Team: German\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"PO-Revision-Date: 2026-12-30 14:12+0000\n"
+"PO-Revision-Date: 2027-01-01 15:26+0000\n"
 "X-Generator: Loco https://localise.biz/\n"
 "Last-Translator: \n"
 "MIME-Version: 1.0\n"
@@ -15,13 +15,13 @@ msgstr ""
 "X-Loco-Version: 2.6.4; wp-6.1.1"
 
 #. Used when producing the testimonial source - %1$s is replaced with the author; %2$s is replaced with the date; %3$s is replaced with the event_name
-#: src/shortcodes/yesticket_testimonials.php:175
+#: src/shortcodes/yesticket_testimonials.php:182
 #, php-format
 msgid "%1$s on %2$s about '%3$s'."
 msgstr "%1$s am %2$s über \"%3$s\"."
 
 #. Used when producing the testimonial source - %1$s is replaced with the author; %2$s is replaced with the date; %3$s is replaced with the event_name
-#: src/shortcodes/yesticket_testimonials.php:168
+#: src/shortcodes/yesticket_testimonials.php:175
 #, php-format
 msgid "%1$s on %2$s."
 msgstr "%1$s am %2$s."
@@ -67,12 +67,12 @@ msgstr ""
 "deiner Gruppe einbringen."
 
 #. When no audience feedback can be found.
-#: src/shortcodes/yesticket_testimonials.php:133
+#: src/shortcodes/yesticket_testimonials.php:140
 msgid "At this time no audience feedback is present."
 msgstr "Momentan sind leider keine Zuschauerstimmen vorhanden."
 
 #. When no upcoming events can be found.
-#: src/shortcodes/event_using_shortcode.php:122
+#: src/shortcodes/event_using_shortcode.php:128
 msgid "At this time no upcoming events are available."
 msgstr "Momentan sind leider keine kommenden Veranstaltungen vorhanden."
 
@@ -118,7 +118,7 @@ msgstr ""
 "Prüfe wie groß/klein dieser Wert sein muss, damit alles gut lesbar ist."
 
 #. Text on a button, use imperativ if possible.
-#: src/admin/templates/settings_technical.php:17
+#: src/admin/templates/settings_technical.php:18
 msgid "Clear Cache"
 msgstr "Cache löschen"
 
@@ -159,26 +159,27 @@ msgid "Everything, mixed"
 msgstr "Alles, gemischt"
 
 #. date format when using only the date, see http://php.net/date
-#: src/helpers/functions.php:100
+#: src/helpers/functions.php:115
 msgid "F j, Y"
 msgstr "d.m.Y"
 
 #. date format when using date and time, see http://php.net/date
-#: src/helpers/functions.php:85
+#: src/helpers/functions.php:99
 msgid "F j, Y \\a\\t g:i A"
 msgstr "d.m.Y H:i \\U\\h\\r"
 
 #. Event Type 'Festival'
-#: src/shortcodes/event_using_shortcode.php:144
+#: src/shortcodes/event_using_shortcode.php:161
 msgid "Festival"
 msgstr "Festival"
 
+#: src/admin/templates/examples_testimonials.php:26
 #: src/admin/templates/shortcode_options_grep.php:1
 msgid "Filter"
 msgstr "Filter"
 
 #. time format when using only the time, see http://php.net/date
-#: src/helpers/functions.php:115
+#: src/helpers/functions.php:130
 msgid "g:i A"
 msgstr "H:i \\U\\h\\r"
 
@@ -201,6 +202,14 @@ msgstr "https://www.yesticket.org/"
 msgid "https://www.yesticket.org/login/en/integration.php#wp-plugin"
 msgstr "https://www.yesticket.org/login/de/integration.php#wp-plugin"
 
+#: src/admin/templates/examples_events.php:17
+msgid ""
+"If an event has no picture, the picture of the organizer or a placeholder is "
+"shown."
+msgstr ""
+"Hat ein Event kein Bild, erscheint das Bild des Veranstalters oder ein "
+"Platzhalter."
+
 #: src/admin/templates/shortcode_options_theme.php:6
 msgid ""
 "If you do not provide a theme only basic formatting is applied. This is an "
@@ -211,12 +220,12 @@ msgstr ""
 "überschreiben - eher so die Möglichkeit für Webdesigner."
 
 #. The sentence ends with a button 'Clear Cache' (can be translated at that msgId)
-#: src/admin/templates/settings_technical.php:13
+#: src/admin/templates/settings_technical.php:14
 msgid "If your changes in YesTicket are not reflected fast enough, try to: "
 msgstr ""
 "Wenn sich deine Einträge nicht schnell genug updaten, versuche es mal mit:"
 
-#: src/shortcodes/yesticket_slides.php:59
+#: src/shortcodes/yesticket_slides.php:62
 #: src/admin/templates/examples_slides.php:23
 msgid "improv theatre show"
 msgstr "Improtheater Show"
@@ -242,7 +251,7 @@ msgstr "Millisekunden pro Folie"
 msgid "Online Ticketing"
 msgstr "Online Ticketing"
 
-#. Explanation of using the shortcode option 'type="festivals"'
+#. Explanation of using the shortcode option 'type="festival"'
 #: src/admin/templates/shortcode_options_type.php:28
 msgid "only festivals"
 msgstr "nur vom Typ Festivals"
@@ -278,17 +287,25 @@ msgid "Options for testimonial shortcodes"
 msgstr "Optionen für Testimonial-Shortcodes"
 
 #. Event Type 'Performance'
-#: src/shortcodes/event_using_shortcode.php:136
+#: src/shortcodes/event_using_shortcode.php:153
 msgid "Performance"
 msgstr "Auftritt"
 
+#: src/admin/templates/examples_testimonials.php:32
+msgid "Period"
+msgstr "Zeitraum"
+
+#: src/admin/templates/examples_events.php:10
+msgid "Picture"
+msgstr "Bild"
+
 #. Error message, if the plugin is not properly configured
-#: src/helpers/api.php:127
+#: src/helpers/api.php:132
 msgid "Please configure your 'key' in the plugin settings."
 msgstr "Bitte konfiguriere deinen Key in den Plugin Settings."
 
 #. Error message, if the plugin is not properly configured
-#: src/helpers/api.php:110
+#: src/helpers/api.php:115
 msgid "Please configure your 'organizer-id' in the plugin settings."
 msgstr "Bitte konfiguriere deine Organizer-ID in den Plugin Settings."
 
@@ -302,7 +319,7 @@ msgstr ""
 "Elemente vorhanden sind, werden weniger angezeigt."
 
 #. Error message, if the shortcode uses wrong/invalid types
-#: src/helpers/api.php:151
+#: src/helpers/api.php:156
 #| msgid ""
 #| "Please provide a valid 'type'. If you omit the attribute it will default "
 #| "to 'all'. Possible options are 'all', 'performance', \"'workshop' and "
@@ -314,6 +331,12 @@ msgstr ""
 "Bitte gib ein korrektes Type-Attribut an. Gültig sind nur all, performance, "
 "workshop und festival. Wenn Du alle Events möchtest gib das Attribut einfach "
 "nicht an."
+
+#. Error message, if the shortcode uses an invalid number of days
+#: src/helpers/api.php:200
+msgid ""
+"Please provide valid 'days'. The value must be a whole number bigger than 0."
+msgstr "Bitte gib bei 'days' eine ganze Zahl größer als 0 an."
 
 #: src/admin/templates/examples_events.php:2
 #: src/admin/templates/examples_events_cards.php:2
@@ -402,7 +425,7 @@ msgid "Text-Scale"
 msgstr "Text Skalierung"
 
 #. Error message, if the shortcode uses an invalid api-version - %1$s is replaced with the smallest, %2$s with the highest possible version
-#: src/helpers/api.php:171
+#: src/helpers/api.php:176
 #, php-format
 msgid ""
 "The hidden field \"api-version\" must be an int bigger or equal to %1$s and "
@@ -421,7 +444,7 @@ msgstr "die Zuschauerstimmen sind links ausgerichtet."
 msgid "the testimonials are aligned left/right in turns."
 msgstr "die Zuschauerstimmen sind abwechselnd links/rechts ausgerichtet."
 
-#: src/helpers/rest_cache.php:75
+#: src/helpers/rest_cache.php:76 src/helpers/rest_cache.php:110
 msgid "The YesTicket service is currently unavailable. Please try again later."
 msgstr ""
 "Im Moment sind unsere Veranstaltungen nicht erreichbar. Versucht es bitte "
@@ -433,7 +456,7 @@ msgstr "Design"
 
 #: src/shortcodes/templates/event_details.php:7
 #: src/shortcodes/templates/event_list_item.php:14
-#: src/shortcodes/templates/event_row.php:23
+#: src/shortcodes/templates/event_row.php:34
 msgid "Tickets"
 msgstr "Tickets"
 
@@ -478,6 +501,11 @@ msgstr ""
 "Mit <b>count</b> kannst du die maximale Anzahl der gezeigten Elemente "
 "bestimmen."
 
+#: src/admin/templates/examples_testimonials.php:33
+msgid "Using <b>days</b> you can limit your testimonials to recent ones."
+msgstr ""
+"Mit <b>days</b> kannst du dich auf aktuelle Zuschauerstimmen beschränken."
+
 #: src/admin/templates/examples_testimonials.php:11
 msgid "Using <b>design</b> you can choose between different preset layouts."
 msgstr "Mit <b>design</b> kannst du dir ein vorgefertigtes Layout aussuchen."
@@ -504,6 +532,18 @@ msgstr ""
 msgid "Using <b>grep</b> you can filter your events by their title."
 msgstr "Mit <b>grep</b> kannst du die Liste der Events über den Titel filtern."
 
+#: src/admin/templates/examples_testimonials.php:27
+msgid ""
+"Using <b>grep</b> you can filter your testimonials by the title of their "
+"event."
+msgstr ""
+"Mit <b>grep</b> kannst du die Zuschauerstimmen über den Titel des Events "
+"filtern."
+
+#: src/admin/templates/examples_events.php:11
+msgid "Using <b>picture</b> you can show the picture of your event."
+msgstr "Mit <b>picture</b> kannst du das Bild deines Events anzeigen."
+
 #: src/admin/templates/examples_events_list.php:5
 msgid ""
 "Using <b>ticketlink</b> you control whether or not to show a link to the "
@@ -520,16 +560,24 @@ msgstr "Mit <b>type</b> kannst du deine Events nach Art filtern."
 msgid "Using <b>type</b> you can filter your testimonials by type."
 msgstr "Mit <b>type</b> kannst du deine Testimonials nach Art filtern."
 
+#: src/admin/templates/shortcode_options_weekday.php:2
+msgid "Using <b>weekday</b> you can add the day of the week to the date."
+msgstr "Mit <b>weekday</b> kannst du beim Datum den Wochentag anzeigen."
+
+#: src/admin/templates/shortcode_options_weekday.php:1
+msgid "Weekday"
+msgstr "Wochentag"
+
 #: src/admin/templates/examples_slides.php:17
 msgid "Welcome Slide"
 msgstr "Willkommensfolie"
 
-#: src/shortcodes/yesticket_slides.php:58
+#: src/shortcodes/yesticket_slides.php:61
 #: src/admin/templates/examples_slides.php:22
 msgid "welcome to our"
 msgstr "Willkommen zu unserer"
 
-#: src/shortcodes/yesticket_slides.php:60
+#: src/shortcodes/yesticket_slides.php:63
 #: src/admin/templates/examples_slides.php:24
 msgid "where everything is made up"
 msgstr "wo alles frei erfunden ist."
@@ -553,18 +601,41 @@ msgstr ""
 "werden nur Events angezeigt, die im Event Titel irgendwo die Zeichenfolge "
 "\"Johnstone\" enthalten."
 
+#. The sentence actually starts with a non-translatable codeblock 'grep="Hamlet"'
+#: src/admin/templates/examples_testimonials.php:31
+msgid ""
+"will only display testimonials for events, who have \"Hamlet\" in their "
+"title."
+msgstr "zeigt nur Zuschauerstimmen zu Events, die \"Hamlet\" im Titel haben."
+
+#. The sentence actually starts with a non-translatable codeblock 'days="90"'
+#: src/admin/templates/examples_testimonials.php:37
+msgid "will only display testimonials of the last 90 days."
+msgstr "zeigt nur Zuschauerstimmen der letzten 90 Tage."
+
 #. The sentence actually starts with a non-translatable codeblock 'details="yes"'
 #: src/admin/templates/examples_events.php:9
 msgid "will show a link to expand the details."
 msgstr "zeigt den Link zu Aufklappen und die Beschreibung an."
+
+#. The sentence actually starts with a non-translatable codeblock 'weekday="yes"' - %s is replaced with an example like 'Fri, March 12, 2027'
+#: src/admin/templates/shortcode_options_weekday.php:6
+#, php-format
+msgid "will show the day of the week, for example \"%s\"."
+msgstr "zeigt den Wochentag, zum Beispiel \"%s\"."
 
 #. The sentence actually starts with a non-translatable codeblock 'ticketlink="yes"'
 #: src/admin/templates/examples_events_list.php:9
 msgid "will show the link to your yesticket.org event."
 msgstr "zeigt den Ticketlink nach yesticket.org an."
 
+#. The sentence actually starts with a non-translatable codeblock 'picture="yes"'
+#: src/admin/templates/examples_events.php:15
+msgid "will show the picture next to the event, on small screens above it."
+msgstr "zeigt das Bild neben dem Event, auf schmalen Bildschirmen darüber."
+
 #. Event Type 'Workshop'
-#: src/shortcodes/event_using_shortcode.php:140
+#: src/shortcodes/event_using_shortcode.php:157
 msgid "Workshop"
 msgstr "Workshop"
 
@@ -593,6 +664,14 @@ msgstr "YesTicket Plugin Shortcodes"
 #: src/admin/settings_page.php:63
 msgid "Yesticket Settings"
 msgstr "Yesticket Einstellungen"
+
+#: src/admin/templates/examples_testimonials.php:38
+msgid ""
+"You can combine these options, for example to show only recent testimonials "
+"for your current show:"
+msgstr ""
+"Die Optionen lassen sich kombinieren, zum Beispiel für aktuelle "
+"Zuschauerstimmen zum laufenden Stück:"
 
 #: src/admin/templates/examples_wrapper.php:5
 msgid ""

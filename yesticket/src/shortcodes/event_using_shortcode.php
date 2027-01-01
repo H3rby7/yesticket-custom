@@ -70,6 +70,7 @@ abstract class EventUsingShortcode extends Templater
       'count' => 100,
       'theme' => 'light',
       'grep' => NULL,
+      'weekday' => 'no',
     ), $atts);
   }
 
@@ -83,7 +84,7 @@ abstract class EventUsingShortcode extends Templater
   public function get($atts)
   {
     \wp_enqueue_style('yesticket');
-    $att = $this->shortCodeArgs($atts);
+    $att = $this->shortCodeArgs(\ytp_repair_shortcode_atts($atts));
     $content = \ytp_render_shortcode_container_div($this->cssClass, $att);
     try {
       $result = $this->api->getEvents($att);
@@ -109,8 +110,13 @@ abstract class EventUsingShortcode extends Templater
   protected function render_template($template, $variables = array())
   {
     \ob_start();
-    parent::render_template($template, $variables);
-    return \ob_get_clean();
+    try {
+      parent::render_template($template, $variables);
+      return \ob_get_contents();
+    } finally {
+      // Also after an exception, otherwise the rest of the page gets lost
+      \ob_end_clean();
+    }
   }
 
   /**
@@ -126,11 +132,22 @@ abstract class EventUsingShortcode extends Templater
    * Print event type localized.
    * (Workaround to make the event $type translatable)
    * 
-   * @param string $type of the event
+   * @param string $item The Event
    * 
    */
-  public function render_eventType($type)
+  public function render_eventType($item)
   {
+    if (!isset($item)) {
+      \ytp_info(__FILE__, __LINE__, "Missing event!");
+      echo '';
+      return;
+    }
+    $type = $item->event_type;
+    if (!isset($type)) {
+      \ytp_debug(__FILE__, __LINE__, "Missing event type!");
+      echo '';
+      return;
+    }
     if (\strcasecmp('auftritt', $type) === 0) {
       /* translators: Event Type 'Performance' */
       return _e("Performance", "yesticket");
@@ -144,6 +161,22 @@ abstract class EventUsingShortcode extends Templater
       return _e("Festival", "yesticket");
     }
     \esc_html_e((string) $type, 'yesticket');
+  }
+
+  /**
+   * Renders the booking URL. Fallback to main Yesticket Page.
+   *
+   * @param string $item The Event
+   *
+   */
+  public function render_bookingUrl($item)
+  {
+    if (!isset($item) || !isset($item->yesticket_booking_url)) {
+      \ytp_debug(__FILE__, __LINE__, "Missing booking URL!");
+      echo 'https://yesticket.org';
+      return;
+    }
+    echo \esc_url($item->yesticket_booking_url);
   }
 
   /**

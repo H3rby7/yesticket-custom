@@ -4,13 +4,13 @@ namespace YesTicket;
 
 use \WP_Error;
 use \WP_Http;
-use \GdImage;
+
 use \YesTicket\ImageCache;
 use \YesTicket\Model\CachedImage;
 
-include_once("functions.php");
-include_once("image_cache.php");
-include_once("plugin_options.php");
+include_once(__DIR__ . "/functions.php");
+include_once(__DIR__ . "/image_cache.php");
+include_once(__DIR__ . "/plugin_options.php");
 include_once(__DIR__ . "/../model/cached_image.php");
 
 /**
@@ -37,6 +37,16 @@ class ImageApi
     }
     return ImageApi::$instance;
   }
+
+  /**
+   * Bigger images are not cached. Visitors get them from YesTicket directly.
+   */
+  const MAX_BYTES = 2097152;
+
+  /**
+   * Types of images we deliver. No SVG, as it can contain scripts.
+   */
+  const CONTENT_TYPES = array('image/jpeg', 'image/png', 'image/gif', 'image/webp');
 
   /**
    * The $instance
@@ -73,7 +83,7 @@ class ImageApi
   }
 
   /**
-   * Render image from $get_url
+   * Download image from $get_url
    * 
    * @param string $get_url of the image
    * 
@@ -81,104 +91,37 @@ class ImageApi
    */
   private function _getEventImage($get_url)
   {
-    $content_type = $this->determineContentTypeOfImage($get_url);
-    if (\is_wp_error($content_type)) {
-      return $content_type;
-    }
-    $image = $this->imageCreateFrom($content_type, $get_url);
-    if (\is_wp_error($image)) {
-      return $image;
-    }
-    return $this->imageRender($content_type, $image);
-  }
-
-  /**
-   * Make a 'HEAD' request to the given resource.
-   * Ensuring it is a form of image
-   * 
-   * @param string $yesTicketImageUrl URL of the resource
-   * @return string|WP_Error the content-type or ERROR
-   */
-  public function determineContentTypeOfImage($yesTicketImageUrl)
-  {
     $http = new WP_Http();
-    $result = $http->request($yesTicketImageUrl, array("method" => "HEAD"));
+    $result = $http->get($get_url, array('limit_response_size' => self::MAX_BYTES + 1));
     if (\is_wp_error($result)) {
-      \ytp_info(__FILE__, __LINE__, $result);
-      return $result;
+      return $this->error($get_url, $result->get_error_message());
     }
-    if (!\array_key_exists("response", $result) || !\array_key_exists("headers", $result)) {
-      \ytp_info(__FILE__, __LINE__, "Malformed response for '$yesTicketImageUrl' >> \n" . \print_r($result, true));
-      return new WP_Error(503);
-    }
-    $response = $result["response"];
-    if (!\array_key_exists("code", $response)) {
-      \ytp_info(__FILE__, __LINE__, "Result of call '$yesTicketImageUrl' has no response code. Response is: >> \n" . \print_r($response, true));
-      return new WP_Error(503);
-    }
-    $status_code = $response["code"];
+    $status_code = \wp_remote_retrieve_response_code($result);
     if ($status_code != 200) {
-      \ytp_info(__FILE__, __LINE__, "Response code of call '$yesTicketImageUrl' is not 200 [actual: $status_code]");
-      return new WP_Error(503);
+      return $this->error($get_url, "Response code is '$status_code' instead of 200");
     }
-    $headers = $result["headers"]->getAll();
-    if (!\array_key_exists("content-type", $headers)) {
-      \ytp_info(__FILE__, __LINE__, "Result of call '$yesTicketImageUrl' has no content-type header. Available headers are: >> \n" . \print_r($headers, true));
-      return new WP_Error(503);
+    $data = \wp_remote_retrieve_body($result);
+    if (\strlen($data) > self::MAX_BYTES) {
+      return $this->error($get_url, "Image is too big");
     }
-    $content_type = $headers["content-type"];
-    if (\stripos($content_type, "image") === false) {
-      \ytp_info(__FILE__, __LINE__, "Content-type of resource '$yesTicketImageUrl' is not an image [actual: $content_type]");
-      return new WP_Error(503);
+    // Look at the content instead of trusting the header
+    $info = @\getimagesizefromstring($data);
+    if (!$info || !\in_array($info['mime'], self::CONTENT_TYPES, true)) {
+      return $this->error($get_url, "Content is not a supported image");
     }
-    return $content_type;
+    return new CachedImage($info['mime'], $data);
   }
 
   /**
-   * Get image data from $url using $content_type
+   * @param string $get_url of the image
+   * @param string $reason
    * 
-   * @param string $content-type of the resource ('image/xyz')
-   * @param string $url of the resource
-   * 
-   * @return resource|GdImage|WP_Error the image data or ERROR.
+   * @return WP_Error
    */
-  private function imageCreateFrom($content_type, $url)
+  private function error($get_url, $reason)
   {
-    $image = false;
-    if ($content_type === "image/jpeg" || $content_type === "image/jpg") {
-      $image = \imagecreatefromjpeg($url);
-    } else if ($content_type === "image/png") {
-      $image = \imagecreatefrompng($url);
-    }
-    if (!$image) {
-      \ytp_info(__FILE__, __LINE__, "Could not get '$url' [$content_type] from YesTicket.");
-      return new WP_Error(503);
-    }
-    return $image;
-  }
-
-  /**
-   * Render $image as given $content_type
-   * @param string $content-type of the resource ('image/xyz')
-   * @param resource|GdImage $image data
-   * 
-   * @return CachedImage|WP_Error the image wrapped in the cacheable object or ERROR.
-   */
-  private function imageRender($content_type, $image)
-  {
-    $rendering_worked = false;
-    \ob_start();
-    if ($content_type === "image/jpeg" || $content_type === "image/jpg") {
-      $rendering_worked = \imagejpeg($image, null, 100);
-    } else if ($content_type === "image/png") {
-      $rendering_worked = \imagepng($image, null, 0);
-    }
-    if (!$rendering_worked) {
-      $msg = \ob_get_clean();
-      \ytp_info(__FILE__, __LINE__, "Could not render image data as [$content_type]. >> $msg");
-      return new WP_Error(503, $msg);
-    }
-    return new CachedImage($content_type, \ob_get_clean());
+    \ytp_info(__FILE__, __LINE__, "Could not get image '$get_url': $reason");
+    return new WP_Error(503);
   }
 
   /**
@@ -190,7 +133,7 @@ class ImageApi
    */
   public function getYesTicketUrlOfImage($wp_request)
   {
-    $event_id = $wp_request['event_id'];
+    $event_id = (int) $wp_request['event_id'];
     return "https://www.yesticket.org/picture.php?event=" . $event_id;
   }
 }

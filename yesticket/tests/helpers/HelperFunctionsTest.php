@@ -10,8 +10,13 @@ class HelperFunctionsTest extends WP_UnitTestCase
    */
   function test_ytp_getImageUrl()
   {
-    $this->assertSame('http://example.org/wp-content/plugins/yesticket/src/img/', \ytp_getImageUrl(''));
-    $this->assertSame('http://example.org/wp-content/plugins/yesticket/src/img/my-image.png', \ytp_getImageUrl('my-image.png'));
+    // The folder is named by the ZIP file or by WordPress, so it can have any name.
+    global $wp_plugin_paths;
+    $folder = \wp_normalize_path(WP_PLUGIN_DIR . '/any-folder');
+    $wp_plugin_paths[$folder] = \wp_normalize_path(\dirname(YTP_PLUGIN_FILE));
+    $url = \ytp_getImageUrl('my-image.png');
+    unset($wp_plugin_paths[$folder]);
+    $this->assertSame('http://example.org/wp-content/plugins/any-folder/src/img/my-image.png', $url);
   }
 
 
@@ -243,5 +248,56 @@ class HelperFunctionsTest extends WP_UnitTestCase
     ] as $invalid) {
       $this->assertSame($invalid[1], \ytp_css_value($invalid[0]), "'{$invalid[0]}' should get changed to '{$invalid[1]}'");
     }
+  }
+
+  /**
+   * @covers ::ytp_render_date
+   * @covers ::ytp_render_date_and_time
+   */
+  function test_dates_with_weekday()
+  {
+    $this->assertSame('Tue, February 1, 2022', \ytp_render_date('2022-02-01 20:00:00', 'D'));
+    \ob_start();
+    \ytp_render_date_and_time('2022-02-01 20:00:00', 'l');
+    $this->assertSame('Tuesday, February 1, 2022 at 8:00 PM', \ob_get_clean());
+  }
+
+  /**
+   * Visual editors keep the formatting of copied options. WordPress does not recognise them any more.
+   * @covers ::ytp_repair_shortcode_atts
+   */
+  function test_ytp_repair_shortcode_atts()
+  {
+    $expected = array('count' => '3', 'picture' => 'yes', 'weekday' => 'yes');
+    $variants = array(
+      'picture="yes" weekday="yes"',
+      '<code>picture="yes"</code> <code>weekday="yes"</code>',
+      '<span class="ytp-code">picture="yes"</span> <b>weekday="yes"</b>',
+      '<span style="font-family: \'Segoe UI\', Arial; font-size: 2rem;">picture="yes" weekday="yes"</span>',
+      '&nbsp;picture="yes"&nbsp;weekday="yes"&nbsp;',
+      'picture=”yes” weekday=„yes“',
+      'picture=&#8221;yes&#8221; weekday=&#8222;yes&#8220;',
+      'picture=&quot;yes&quot; weekday=&quot;yes&quot;',
+      'picture="yes"weekday="yes"',
+      "<i>Picture='yes'</i> <i>weekday='yes'</i>",
+    );
+    foreach ($variants as $variant) {
+      $atts = \ytp_repair_shortcode_atts(\shortcode_parse_atts('count="3" ' . $variant));
+      $this->assertSame($expected, \array_intersect_key($atts, $expected), $variant);
+    }
+  }
+
+  /**
+   * @covers ::ytp_repair_shortcode_atts
+   */
+  function test_ytp_repair_shortcode_atts_keeps_valid_options()
+  {
+    foreach (['grep="„Hamlet“ live"', 'grep="Rock & Roll"', "grep='Das \"Stück\"'", 'theme="" count=3', 'grep="a=b"'] as $valid) {
+      $atts = \shortcode_parse_atts($valid);
+      $this->assertSame($atts, \ytp_repair_shortcode_atts($atts), $valid);
+    }
+    $this->assertSame(array('grep' => 'Theater Heute'), \ytp_repair_shortcode_atts(\shortcode_parse_atts('grep=”Theater Heute”')));
+    $this->assertSame(array(), \ytp_repair_shortcode_atts(''));
+    $this->assertSame(array(), \ytp_repair_shortcode_atts(array('nonsense')));
   }
 }

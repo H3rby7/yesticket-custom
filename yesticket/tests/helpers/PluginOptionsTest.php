@@ -200,4 +200,31 @@ class PluginOptionsTest extends WP_UnitTestCase
     )));
     $this->assertTrue(PluginOptions::getInstance()->areNecessarySettingsSet());
   }
+
+  /**
+   * The settings form saves a string.
+   * @covers YesTicket\PluginOptions
+   */
+  function test_getCacheTimeInMinutes_saved_by_form()
+  {
+    foreach (array('5' => 5, '1440' => 1440, '0' => 60, '-3' => 60, '' => 60, 'abc' => 60) as $saved => $expected) {
+      \update_option($this::SETTINGS_TECHNICAL_KEY, array('cache_time_in_minutes' => (string) $saved));
+      $this->assertSame($expected, PluginOptions::getInstance()->getCacheTimeInMinutes(), "Saved: '$saved'");
+    }
+  }
+
+  /**
+   * @covers YesTicket\PluginOptions
+   */
+  function test_settings_are_sanitized_when_saved()
+  {
+    $this->register_settings_required();
+    $this->register_settings_technical();
+    \update_option($this::SETTINGS_REQUIRED_KEY, array('organizer_id' => ' 16<b> ', 'api_key' => " 61dc'><b>x</b> ", 'other' => 'x'));
+    $this->assertSame(array('organizer_id' => '16', 'api_key' => '61dcx'), \get_option($this::SETTINGS_REQUIRED_KEY));
+    \update_option($this::SETTINGS_REQUIRED_KEY, 'not an array');
+    $this->assertFalse(PluginOptions::getInstance()->areNecessarySettingsSet());
+    \update_option($this::SETTINGS_TECHNICAL_KEY, array('cache_time_in_minutes' => '15 minutes'));
+    $this->assertSame(array('cache_time_in_minutes' => 15), \get_option($this::SETTINGS_TECHNICAL_KEY));
+  }
 }

@@ -6,9 +6,10 @@ use \WP_Error;
 use \YesTicket\Cache;
 use \YesTicket\Model\CachedImage;
 
-include_once("cache.php");
-include_once("functions.php");
-include_once("plugin_options.php");
+include_once(__DIR__ . "/cache.php");
+include_once(__DIR__ . "/rest_cache.php");
+include_once(__DIR__ . "/functions.php");
+include_once(__DIR__ . "/plugin_options.php");
 include_once(__DIR__ . "/../model/cached_image.php");
 /**
  * Cache for YesTicket API Calls
@@ -48,7 +49,12 @@ class ImageCache extends Cache
       if ($image instanceof CachedImage) {
         // Need to manually serialize, as the automatic one fails in the unserialize step
         $this->cache($CACHE_KEY, $image->serialize());
+      } else {
+        // Don't ask again on each page view
+        \set_transient($CACHE_KEY, 'error', RestCache::SECONDS_BETWEEN_TRIES);
       }
+    } else if ('error' === $transient) {
+      $image = new WP_Error(503);
     } else {
       $image = new CachedImage();
       $image->unserialize($transient);

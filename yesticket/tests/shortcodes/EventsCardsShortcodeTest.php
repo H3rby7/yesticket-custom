@@ -103,7 +103,7 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
       ->expects($this->once())
       ->method('getEvents')
       // Expect call using the defaults
-      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 9, 'theme' => 'light', 'grep' => NULL)))
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'all', 'count' => 9, 'theme' => 'light', 'grep' => NULL, 'weekday' => 'no')))
       ->willReturn($mock_result);
     // Call shortcode
     $result = EventsCards::shortCode([]);
@@ -134,7 +134,7 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
       ->expects($this->once())
       ->method('getEvents')
       // Expect call using different type, theme and count
-      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'performance', 'count' => 16, 'theme' => 'dark', 'grep' => NULL)))
+      ->with($this->identicalTo(array('api-version' => NULL, 'organizer' => NULL, 'key' => NULL, 'type' => 'performance', 'count' => 16, 'theme' => 'dark', 'grep' => NULL, 'weekday' => 'no')))
       ->willReturn($mock_result);
     // Call shortcode
     $result = EventsCards::shortCode(array('type' => 'performance', 'theme' => 'dark', 'count' => 16,));
@@ -166,6 +166,7 @@ class EventsCardsShortcodeTest extends YTP_TranslateTestCase
       'count' => 69,
       'theme' => 'dark',
       'grep' => 'f',
+      'weekday' => 'yes',
     );
     // Mock API
     $api_mock = $this->initMock();

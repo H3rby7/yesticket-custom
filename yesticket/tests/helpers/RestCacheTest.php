@@ -2,6 +2,8 @@
 
 use \YesTicket\RestCache;
 
+include_once(__DIR__ . "/../utility.php");
+
 class RestCacheTest extends WP_UnitTestCase
 {
   function test_class_exists()
@@ -115,10 +117,7 @@ class RestCacheTest extends WP_UnitTestCase
     \add_filter('pre_http_request', function ($preempt, $parsed_args, $url) {
       return new WP_Error(503, 'something went wrong');
     }, 10, 3);
-    $this->expectException(RuntimeException::class);
-    $this->expectExceptionMessage('something went wrong');
-    $this->expectExceptionCode(503);
-    RestCache::getInstance()->getFromCacheOrFresh($get_url);
+    $this->assertTechnicalTextIsOnlyLogged($get_url, 'something went wrong');
   }
 
   /**
@@ -134,10 +133,120 @@ class RestCacheTest extends WP_UnitTestCase
     \add_filter('pre_http_request', function ($preempt, $parsed_args, $url) {
       return new WP_Error('http_request_failed', 'something went wrong');
     }, 10, 3);
-    $this->expectException(RuntimeException::class);
-    $this->expectExceptionMessage('something went wrong');
-    $this->expectExceptionMessage('http_request_failed');
-    $this->expectExceptionCode(0);
-    RestCache::getInstance()->getFromCacheOrFresh($get_url);
+    $this->assertTechnicalTextIsOnlyLogged($get_url, 'something went wrong');
+  }
+
+  /**
+   * Visitors see a general message, the reason is found in the log.
+   */
+  private function assertTechnicalTextIsOnlyLogged($get_url, $text)
+  {
+    LogCapture::start();
+    $message = $this->getOrMessage($get_url);
+    $logged = LogCapture::end_get();
+    $this->assertStringContainsString('currently unavailable', $message);
+    $this->assertStringNotContainsString($text, $message);
+    $this->assertStringContainsString($text, $logged);
+  }
+
+  private $calls = 0;
+
+  /**
+   * @param array|WP_Error $response for all HTTP calls
+   */
+  private function mockHttp($response)
+  {
+    $this->calls = 0;
+    \remove_all_filters('pre_http_request');
+    \add_filter('pre_http_request', function () use ($response) {
+      $this->calls++;
+      return $response;
+    });
+  }
+
+  private function response($body, $code = 200)
+  {
+    return array(
+      'headers'  => array(),
+      'cookies'  => array(),
+      'filename' => null,
+      'response' => array('code' => $code, 'message' => ''),
+      'body'     => $body,
+    );
+  }
+
+  private function getOrMessage($url)
+  {
+    try {
+      return RestCache::getInstance()->getFromCacheOrFresh($url);
+    } catch (RuntimeException $e) {
+      return $e->getMessage();
+    }
+  }
+
+  /**
+   * @covers YesTicket\RestCache
+   */
+  function test_unusable_answer_is_neither_shown_nor_cached()
+  {
+    foreach (array('<html>Hello</html>', 'null', '"text"', '5') as $i => $body) {
+      $url = "unusable-answer-$i";
+      $this->mockHttp($this->response($body));
+      $this->assertStringContainsString('currently unavailable', $this->getOrMessage($url), "Body: $body");
+      $this->assertFalse(\get_transient(RestCache::getInstance()->cacheKey($url)), "Body: $body");
+    }
+  }
+
+  /**
+   * Version 2.0.2 and older could cache such an answer.
+   * @covers YesTicket\RestCache
+   */
+  function test_unusable_answer_in_cache_is_replaced()
+  {
+    \set_transient(RestCache::getInstance()->cacheKey('old-cache'), '<html>', 60);
+    $this->mockHttp($this->response('[]'));
+    $this->assertSame('[]', $this->getOrMessage('old-cache'));
+  }
+
+  /**
+   * @covers YesTicket\RestCache
+   */
+  function test_outage_shows_last_good_data_and_asks_only_once()
+  {
+    $url = 'outage-with-data';
+    $this->mockHttp($this->response('[{"event_id":1}]'));
+    $this->getOrMessage($url);
+    \delete_transient(RestCache::getInstance()->cacheKey($url)); // cache time is over
+    $this->mockHttp(new WP_Error('http_request_failed', 'cURL error 28'));
+    $this->assertSame('[{"event_id":1}]', $this->getOrMessage($url));
+    $this->assertSame('[{"event_id":1}]', $this->getOrMessage($url));
+    $this->assertSame(1, $this->calls, "Should not ask again on each page view.");
+  }
+
+  /**
+   * @covers YesTicket\RestCache
+   */
+  function test_outage_without_data_asks_only_once()
+  {
+    $this->mockHttp($this->response('', 503));
+    $this->assertStringContainsString('currently unavailable', $this->getOrMessage('outage-no-data'));
+    $this->assertStringContainsString('currently unavailable', $this->getOrMessage('outage-no-data'));
+    $this->assertSame(1, $this->calls);
+  }
+
+  /**
+   * @covers YesTicket\RestCache
+   */
+  function test_clear_removes_last_good_data_and_remembered_errors()
+  {
+    global $wpdb;
+    $this->mockHttp($this->response('[]'));
+    $this->getOrMessage('clear-good');
+    $this->mockHttp($this->response('', 503));
+    $this->getOrMessage('clear-bad');
+    $this->assertTrue(RestCache::getInstance()->clear($wpdb));
+    $this->assertStringContainsString('currently unavailable', $this->getOrMessage('clear-good'));
+    $this->getOrMessage('clear-bad');
+    $this->assertSame(3, $this->calls, "Should ask again for both.");
   }
 }

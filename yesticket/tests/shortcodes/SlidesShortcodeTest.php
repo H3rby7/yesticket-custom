@@ -189,7 +189,7 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
       ->expects($this->once())
       ->method('getEvents')
       // Expect call using the defaults
-      ->with($this->identicalTo(array('type' => 'all', 'count' => 100, 'grep' => NULL, 'teaser-length' => '250', 'ms-per-slide' => '10000', 'text-scale' => '100%', 'color-1' => 'white', 'color-2' => 'black', 'welcome-1' => $expectedWelcome1, 'welcome-2' => $expectedWelcome2, 'welcome-3' => $expectedWelcome3)))
+      ->with($this->identicalTo(array('type' => 'all', 'count' => 100, 'grep' => NULL, 'weekday' => 'no', 'teaser-length' => '250', 'ms-per-slide' => '10000', 'text-scale' => '100%', 'color-1' => 'white', 'color-2' => 'black', 'welcome-1' => $expectedWelcome1, 'welcome-2' => $expectedWelcome2, 'welcome-3' => $expectedWelcome3)))
       ->willReturn($mock_result);
     // Translations
     $this->expectTranslate("F j, Y \a\\t g:i A");
@@ -216,7 +216,7 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
     $this->assertHtmlContainsText("March 20, 2161 at 8:00 PM", $eventSection, "Slide should contain date and time");
     $this->assertHtmlContainsText("My amazing stage 2161", $eventSection, "Slide should contain location_name");
     $this->assertHtmlContainsText("This is the event description of event 2161", $eventSection, "Slide should contain event description");
-    $this->assertHtmlContainsText("background-image:url('http://example.org/wp-json/yesticket/v1/picture/2161'", $eventSection, "Slide background should be the event image, taken via our WP API.");
+    $this->assertHtmlContainsText("background-image:url('http://example.org/index.php?rest_route=%2Fyesticket%2Fv1%2Fpicture%2F2161&", $eventSection, "Slide background should be the event image, taken via our WP API.");
   }
 
   /**
@@ -237,7 +237,7 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
       ->expects($this->once())
       ->method('getEvents')
       // Expect call using different welcome texts
-      ->with($this->identicalTo(array('type' => 'all', 'count' => 100, 'grep' => NULL, 'teaser-length' => '250', 'ms-per-slide' => '10000', 'text-scale' => '100%', 'color-1' => 'white', 'color-2' => 'black', 'welcome-1' => $welcome1, 'welcome-2' => $welcome2, 'welcome-3' => $welcome3)))
+      ->with($this->identicalTo(array('type' => 'all', 'count' => 100, 'grep' => NULL, 'weekday' => 'no', 'teaser-length' => '250', 'ms-per-slide' => '10000', 'text-scale' => '100%', 'color-1' => 'white', 'color-2' => 'black', 'welcome-1' => $welcome1, 'welcome-2' => $welcome2, 'welcome-3' => $welcome3)))
       ->willReturn($mock_result);
     // Translations (note that some of the translations are made to produce the shortcode default $att array.)
     $this->expectTranslate("F j, Y \a\\t g:i A");
@@ -268,6 +268,7 @@ class SlidesShortcodeTest extends YTP_TranslateTestCase
       'type' => 'performance',
       'count' => 12,
       'grep' => 'f',
+      'weekday' => 'yes',
       'teaser-length' => '10',
       'ms-per-slide' => '777',
       'text-scale' => '15em',

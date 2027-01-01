@@ -2,8 +2,8 @@
 
 namespace YesTicket;
 
-include_once("functions.php");
-include_once("plugin_options.php");
+include_once(__DIR__ . "/functions.php");
+include_once(__DIR__ . "/plugin_options.php");
 /**
  * Cache for YesTicket API Calls
  */

@@ -17,9 +17,7 @@ class Event
    */
   static public function fromStdClass($item)
   {
-    // Cach implementation relies on the php.ini param below
-    $can_cache = \filter_var(\ini_get('allow_url_fopen'), \FILTER_VALIDATE_BOOLEAN);
-    $Obj = new Event($can_cache);
+    $Obj = new Event();
     $prop = \get_object_vars($item);
     foreach ($prop as $key => $lock) {
       if (\property_exists($Obj,  $key)) {
@@ -29,7 +27,7 @@ class Event
     return $Obj;
   }
 
-  public function __construct($use_cache = true, $yesticket_env = '')
+  public function __construct($use_cache = true)
   {
     $this->use_cache = $use_cache;
   }
@@ -233,6 +231,7 @@ class Event
 
   private function pictureUrlFromId($id)
   {
-    return \get_site_url(null, "wp-json/yesticket/v1/picture/{$id}");
+    $id = (int) $id;
+    return \add_query_arg('sig', \ytp_picture_signature($id), \rest_url("yesticket/v1/picture/$id"));
   }
 }

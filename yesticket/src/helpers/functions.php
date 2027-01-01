@@ -24,7 +24,20 @@ if (!function_exists('is_countable')) {
  */
 function ytp_getImageUrl($fileName)
 {
-  return \plugins_url('yesticket/src/img/' . $fileName);
+  return \plugins_url('src/img/' . $fileName, YTP_PLUGIN_FILE);
+}
+
+/**
+ * Signature for the address of an event picture.
+ * Proves that this website has created the address, see ImageEndpoint.
+ * 
+ * @param int $event_id
+ * 
+ * @return string
+ */
+function ytp_picture_signature($event_id)
+{
+  return \substr(\wp_hash('yesticket-picture-' . (int) $event_id), 0, 20);
 }
 
 /**
@@ -77,28 +90,30 @@ function ytp_to_local_datetime($datetimestring)
  * Print date and time in localized format
  * 
  * @param string $datetimestring
+ * @param string $weekday_format 'D' for the short, 'l' for the full name, empty for none
  */
-function ytp_render_date_and_time($datetimestring)
+function ytp_render_date_and_time($datetimestring, $weekday_format = '')
 {
   $date = \ytp_to_local_datetime($datetimestring);
   /* translators: date format when using date and time, see http://php.net/date */
   $format = __("F j, Y \a\\t g:i A", "yesticket");
-  echo \wp_date($format, $date->getTimestamp());
+  echo \wp_date(($weekday_format ? "$weekday_format, " : '') . $format, $date->getTimestamp());
 }
 
 /**
  * Render date in localized format
  * 
  * @param string $datetimestring
+ * @param string $weekday_format 'D' for the short, 'l' for the full name, empty for none
  * 
  * @return string
  */
-function ytp_render_date($datetimestring)
+function ytp_render_date($datetimestring, $weekday_format = '')
 {
   $date = \ytp_to_local_datetime($datetimestring);
   /* translators: date format when using only the date, see http://php.net/date */
   $format = __("F j, Y", "yesticket");
-  return \wp_date($format, $date->getTimestamp());
+  return \wp_date(($weekday_format ? "$weekday_format, " : '') . $format, $date->getTimestamp());
 }
 
 /**
@@ -190,4 +205,35 @@ function ytp_sendHeaders($response)
       \header("{$header}: {$value}", true);
     }
   }
+}
+
+/**
+ * Find options which WordPress did not recognise because of formatting.
+ * Visual editors keep it when copying text, but don't show it, e.g. [yesticket_events <code>picture="yes"</code>]
+ * WordPress hands such parts over without a name. The same goes for typographic quotes and '&nbsp;'.
+ * 
+ * @param array|string $atts as given by WordPress, a string if there are none
+ * 
+ * @return array the options by name
+ */
+function ytp_repair_shortcode_atts($atts)
+{
+  $valid = array();
+  $damaged = '';
+  foreach ((array) $atts as $name => $value) {
+    if (\is_int($name)) {
+      $damaged .= ' ' . $value;
+    } else if (\preg_match('/^["“”„«»]\S*$/u', \html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8'))) {
+      $damaged .= " $name=$value";
+    } else {
+      $valid[$name] = $value;
+    }
+  }
+  $damaged = \html_entity_decode($damaged, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+  $damaged = \str_replace(array('“', '”', '„', '«', '»'), '"', $damaged);
+  \preg_match_all('/([\w-]+)\s*=\s*(?:"([^"<>]*)"|\'([^\'<>]*)\')/', $damaged, $matches, PREG_SET_ORDER);
+  foreach ($matches as $match) {
+    $valid += array(\strtolower($match[1]) => \end($match));
+  }
+  return $valid;
 }

@@ -2,7 +2,7 @@
 
 namespace YesTicket;
 
-include_once("event_using_shortcode.php");
+include_once(__DIR__ . "/event_using_shortcode.php");
 include_once(__DIR__ . "/../helpers/api.php");
 include_once(__DIR__ . "/../helpers/functions.php");
 
@@ -40,6 +40,7 @@ class Events extends EventUsingShortcode
   {
     $pairs = parent::shortCodeArgs($atts);
     $pairs['details'] = 'no';
+    $pairs['picture'] = 'no';
     return \shortcode_atts($pairs, $atts, 'yesticket_events');
   }
 
