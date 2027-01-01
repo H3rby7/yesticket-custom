@@ -101,6 +101,10 @@ Simple All-In-One:
 
     docker-compose -f docker-compose.phpunit.yml up --build wordpress_phpunit
 
+Run specific test (should run the --build cmd above once, if docker build args changed):
+
+    docker-compose -f docker-compose.phpunit.yml run --rm wordpress_phpunit phpunit --filter methodName /app/yesticket/tests/path/to/file.php
+
 If encountering any errors, attempt the same cmd again.
 
 If it still fails try:
