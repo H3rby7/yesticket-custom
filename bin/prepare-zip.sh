@@ -9,7 +9,7 @@ fi
 
 SOURCE_DIR=$1
 # WordPress needs a folder inside of the ZIP. It must keep its name, otherwise an upload is installed as additional plugin.
-BUILD_DIR=$1/dist/wordpress_yesticket
+BUILD_DIR=$1/dist/yesticket
 
 LANGUAGE_DIR=$BUILD_DIR/src/languages
 CODE_DIR=$SOURCE_DIR/yesticket/*

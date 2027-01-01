@@ -39,7 +39,7 @@ All existing shortcodes and settings keep working. New options are switched off 
 
 ## Other changes
 
-* The ZIP contains the folder `wordpress_yesticket`. Without it, WordPress 7.1.4 and newer installs each upload as an additional plugin.
+* The ZIP contains the folder `yesticket`. Without it, WordPress 7.1.4 and newer installs each upload as an additional plugin.
 
 # 2.0.3
 

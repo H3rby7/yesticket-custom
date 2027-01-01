@@ -66,9 +66,9 @@ Requires docker. Windows users: Make sure the `bin/*.sh` files have LF file endi
 
 ### Manual
 
-Copy the content of the `yesticket` folder into a folder named `wordpress_yesticket` and zip this folder. The ZIP should contain:
+Copy the content of the `yesticket` folder into a folder named `yesticket` and zip this folder. The ZIP should contain:
 
-    |_wordpress_yesticket/
+    |yesticket/
         |_CHANGELOG.md
         |_yesticket.php
         |_src/*
