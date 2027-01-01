@@ -174,4 +174,21 @@ class ImageApiTest extends WP_UnitTestCase
       $this->assertStringContainsString('picture.php?event=1', $logged, "$name should be logged");
     }
   }
+
+  /**
+   * @covers YesTicket\ImageApi
+   */
+  function test_getYesTicketUrlOfImage()
+  {
+    $instance = ImageApi::getInstance();
+    $cases = array(
+      1 => "https://www.yesticket.org/picture.php?event=1",
+      123 => "https://www.yesticket.org/picture.php?event=123",
+    );
+    foreach ($cases as $event_id => $expected_url) {
+      $request = new WP_REST_Request();
+      $request['event_id'] = $event_id;
+      $this->assertSame($expected_url, $instance->getYesTicketUrlOfImage($request));
+    }
+  }
 }

@@ -127,7 +127,15 @@ class ImageEndpoint
   private function hasValidSignature($wp_request)
   {
     $signature = $wp_request['sig'];
-    return \is_string($signature) && \hash_equals(\ytp_picture_signature($wp_request['event_id']), $signature);
+    if (!\is_string($signature)) {
+      \ytp_debug(__FILE__, __LINE__, "Invalid image signature type - Must be 'string'!");
+      return false;
+    }
+    if (!\hash_equals(\ytp_picture_signature($wp_request['event_id']), $signature)) {
+      \ytp_debug(__FILE__, __LINE__, "Invalid image signature: '{$signature}'");
+      return false;
+    }
+    return true;
   }
 
   /**
