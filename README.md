@@ -52,9 +52,9 @@ And adjust the new `.env` file to your configuration.
 
 ## Deployment / Shipping
 
-Update [this file](README.md) and also update [the changelog](CHANGELOG.md)!
-
 Set the new version in [yesticket.php](./yesticket/yesticket.php) at two places: in the header and as `YTP_VERSION`.
+
+Update [this file](README.md) and also update [the changelog](CHANGELOG.md) and [the plugin readme](./yesticket/readme.txt)!
 
 To publish the version, the ZIP and `update.json` on yesticket.org have to be replaced together.
 
@@ -74,7 +74,10 @@ Copy the content of the `yesticket` folder into a folder named `yesticket` and z
         |_src/*
             |_(whole folder)
 
-The name of the folder must not change. Otherwise WordPress installs an upload as additional plugin instead of replacing the old version.
+The name of the folder must not change.
+Otherwise WordPress installs an upload as additional plugin instead of replacing the old version.
+
+Run an [online Plugin ZIP Inspection](https://wptoolix.com/tools/wordpress-plugin-theme-zip-inspector/).
 
 ## Manual Testing
 
