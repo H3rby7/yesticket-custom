@@ -112,11 +112,21 @@ class EventTest extends WP_UnitTestCase
   /**
    * @covers YesTicket\Model\Event
    */
-  function test_getPictureUrl_no_eventId_but_picture_me_url_contains_id()
+  function test_getPictureUrl_no_eventId_but_picture_me_url_contains_id_as_param_id()
   {
     $input = new Event(true);
     $input->event_picture_url = 'https://www.yesticket.org/picture_me.php?type=event&id=96';
     $this->assertSame('http://example.org/wp-json/yesticket/v1/picture/96', $input->getPictureUrl());
+  }
+
+  /**
+   * @covers YesTicket\Model\Event
+   */
+  function test_getPictureUrl_no_eventId_but_no_picture_url_match()
+  {
+    $input = new Event(true);
+    $input->event_picture_url = 'https://www.yesticket.org/image.php?type=event&id=69';
+    $this->assertSame('https://www.yesticket.org/image.php?type=event&id=69', $input->getPictureUrl());
   }
 
   /**

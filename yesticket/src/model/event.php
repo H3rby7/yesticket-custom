@@ -223,7 +223,7 @@ class Event
     } elseif (stripos($this->event_picture_url, Event::NEW_IMAGE_URL_PART)) {
       \preg_match('/id=(?<id>\d+)/', $query, $matches);
     }
-    if (\array_key_exists('id', $matches)) {
+    if (isset($matches) && \array_key_exists('id', $matches)) {
       // Could find an ID in the event_picture_url, returning a link using our cache
       return $this->pictureUrlFromId($matches['id']);
     }
