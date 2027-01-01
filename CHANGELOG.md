@@ -6,7 +6,6 @@ All existing shortcodes and settings keep working. New options are switched off 
 
 * Upload the ZIP as usual (`Plugins > Install`) and choose to replace the current version.
 * If WordPress does not offer to replace it, your installed version is in a different folder. Just activate the new one: it deactivates the old version, which you can delete afterwards. Your settings are kept.
-* This is the last update by hand: From now on WordPress shows new versions on its plugins page and can install them (requires WordPress 5.8 or newer).
 
 ## New
 

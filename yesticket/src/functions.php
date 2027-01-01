@@ -4,7 +4,6 @@ use \YesTicket\Slides;
 
 include_once(__DIR__ . "/admin/plugin_menu.php");
 include_once(__DIR__ . "/helpers/functions.php");
-include_once(__DIR__ . "/helpers/updater.php");
 include_once(__DIR__ . "/rest/image_endpoint.php");
 include_once(__DIR__ . "/shortcodes/yesticket_events.php");
 include_once(__DIR__ . "/shortcodes/yesticket_events_list.php");

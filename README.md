@@ -18,10 +18,6 @@ Wordpress Plugin to display Events, Shows, Performances, Workshops, Festivals an
     * You need an account at https://www.yesticket.org/.
 5. Use the shortcodes. For help visit the plugin settings page.
 
-## Updating
-
-Since version 2.1.0 WordPress (5.8 or newer) shows new versions on its plugins page. They are offered by https://www.yesticket.org/plugins/wordpress/update.json, see [updater.php](./yesticket/src/helpers/updater.php).
-
 ## Customizing
 
 You can find the client-side CSS [here](./yesticket/src/ytp-site.css). Use your own CSS to overwrite the necessary styles.
